@@ -8,8 +8,6 @@ export const profileData = {
   },
   location: "Tangerang / Jakarta, Indonesia",
   email: "aprioadam09@gmail.com",
-  phoneDisplay: "+62 831 7383 5399",
-  phoneHref: "https://wa.me/6283173835399",
   linkedinDisplay: "linkedin.com/in/aprioadamtriansyah",
   linkedinUrl: "https://www.linkedin.com/in/aprioadamtriansyah",
   githubUsername: "aprioadam09",

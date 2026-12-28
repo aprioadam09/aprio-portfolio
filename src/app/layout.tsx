@@ -5,24 +5,21 @@ import {
   Bebas_Neue,
   Black_Ops_One,
   Bungee,
+  Cinzel,
   Cinzel_Decorative,
-  Creepster,
-  Lobster,
+  Grenze_Gotisch,
   Monoton,
   Orbitron,
-  Permanent_Marker,
+  Pirata_One,
   Playfair_Display,
   Plus_Jakarta_Sans,
-  Press_Start_2P,
   Righteous,
-  Rubik_Glitch,
-  Shrikhand,
-  Silkscreen,
   Space_Mono,
   Special_Elite,
   Syne,
+  UnifrakturCook,
   UnifrakturMaguntia,
-  VT323,
+  Yeseva_One,
 } from "next/font/google";
 import { ChronoCompanion } from "@/components/chrono/ChronoCompanion";
 import { CrtOverlay } from "@/components/layout/CrtOverlay";
@@ -35,22 +32,21 @@ import "./globals.css";
 const bebasNeue = Bebas_Neue({ weight: "400", subsets: ["latin"], variable: "--font-bebas-neue" });
 const plusJakartaSans = Plus_Jakarta_Sans({ weight: ["400", "500", "600", "700"], subsets: ["latin"], variable: "--font-plus-jakarta-sans" });
 const spaceMono = Space_Mono({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-space-mono" });
+
+// 19 curated Loki/TVA-era display, gothic, carved serif, art-deco, and CRT monospace fonts
 const bungee = Bungee({ weight: "400", subsets: ["latin"], variable: "--font-bungee" });
 const unifraktur = UnifrakturMaguntia({ weight: "400", subsets: ["latin"], variable: "--font-unifraktur" });
-const shrikhand = Shrikhand({ weight: "400", subsets: ["latin"], variable: "--font-shrikhand" });
+const unifrakturCook = UnifrakturCook({ weight: "700", subsets: ["latin"], variable: "--font-unifraktur-cook" });
+const pirataOne = Pirata_One({ weight: "400", subsets: ["latin"], variable: "--font-pirata" });
+const grenzeGotisch = Grenze_Gotisch({ weight: ["700"], subsets: ["latin"], variable: "--font-grenze" });
 const playfairDisplay = Playfair_Display({ weight: ["700"], style: ["italic"], subsets: ["latin"], variable: "--font-playfair" });
-const monoton = Monoton({ weight: "400", subsets: ["latin"], variable: "--font-monoton" });
-const pressStart2p = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-press-start" });
-const creepster = Creepster({ weight: "400", subsets: ["latin"], variable: "--font-creepster" });
+const cinzelDeco = Cinzel_Decorative({ weight: ["700"], subsets: ["latin"], variable: "--font-cinzel-deco" });
+const cinzel = Cinzel({ weight: ["700"], subsets: ["latin"], variable: "--font-cinzel" });
 const abrilFatface = Abril_Fatface({ weight: "400", subsets: ["latin"], variable: "--font-abril" });
-const permanentMarker = Permanent_Marker({ weight: "400", subsets: ["latin"], variable: "--font-marker" });
-const rubikGlitch = Rubik_Glitch({ weight: "400", subsets: ["latin"], variable: "--font-glitch" });
-const cinzelDeco = Cinzel_Decorative({ weight: ["700"], subsets: ["latin"], variable: "--font-cinzel" });
-const vt323 = VT323({ weight: "400", subsets: ["latin"], variable: "--font-vt323" });
+const yesevaOne = Yeseva_One({ weight: "400", subsets: ["latin"], variable: "--font-yeseva" });
+const monoton = Monoton({ weight: "400", subsets: ["latin"], variable: "--font-monoton" });
 const orbitron = Orbitron({ weight: ["700"], subsets: ["latin"], variable: "--font-orbitron" });
-const lobster = Lobster({ weight: "400", subsets: ["latin"], variable: "--font-lobster" });
 const syne = Syne({ weight: ["800"], subsets: ["latin"], variable: "--font-syne" });
-const silkscreen = Silkscreen({ weight: ["700"], subsets: ["latin"], variable: "--font-silkscreen" });
 const specialElite = Special_Elite({ weight: "400", subsets: ["latin"], variable: "--font-elite" });
 const righteous = Righteous({ weight: "400", subsets: ["latin"], variable: "--font-righteous" });
 const blackOpsOne = Black_Ops_One({ weight: "400", subsets: ["latin"], variable: "--font-blackops" });
@@ -68,20 +64,17 @@ const fontVars = [
   spaceMono.variable,
   bungee.variable,
   unifraktur.variable,
-  shrikhand.variable,
+  unifrakturCook.variable,
+  pirataOne.variable,
+  grenzeGotisch.variable,
   playfairDisplay.variable,
-  monoton.variable,
-  pressStart2p.variable,
-  creepster.variable,
-  abrilFatface.variable,
-  permanentMarker.variable,
-  rubikGlitch.variable,
   cinzelDeco.variable,
-  vt323.variable,
+  cinzel.variable,
+  abrilFatface.variable,
+  yesevaOne.variable,
+  monoton.variable,
   orbitron.variable,
-  lobster.variable,
   syne.variable,
-  silkscreen.variable,
   specialElite.variable,
   righteous.variable,
   blackOpsOne.variable,

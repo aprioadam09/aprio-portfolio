@@ -7,11 +7,28 @@ test.describe("M2 Hero, 3D Flip TVA ID Card & CHRONO Companion", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
-    // Verify Loki APRIO 5 letter slots
-    await expect(page.getByTestId("loki-aprio-word")).toBeVisible();
+    // Verify Loki APRIO 5 letter slots, zero vertical jitter, unique fonts, and color invariants
+    const word = page.getByTestId("loki-aprio-word");
+    await expect(word).toBeVisible();
+    const boxBefore = await word.boundingBox();
+    await word.click();
+    await page.waitForTimeout(300);
+    const boxAfter = await word.boundingBox();
+    expect(boxBefore?.height).toBe(boxAfter?.height);
+
+    const fontIndices: string[] = [];
+    const colors: string[] = [];
     for (let i = 0; i < 5; i++) {
-      await expect(page.getByTestId(`loki-letter-${i}`)).toBeVisible();
+      const letter = page.getByTestId(`loki-letter-${i}`);
+      await expect(letter).toBeVisible();
+      fontIndices.push((await letter.getAttribute("data-font-index")) ?? "");
+      colors.push((await letter.getAttribute("data-color")) ?? "");
     }
+    expect(new Set(fontIndices).size).toBe(5);
+    for (let i = 1; i < colors.length; i++) {
+      expect(colors[i]).not.toBe(colors[i - 1]);
+    }
+    expect(colors.filter((c) => c === "#34D399").length).toBeLessThanOrEqual(2);
 
     // Flip TVA ID Card via click and verify state
     const card = page.getByTestId("tva-id-card");

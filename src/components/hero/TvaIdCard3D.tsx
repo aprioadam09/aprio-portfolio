@@ -1,14 +1,7 @@
 "use client";
 
 import { useState, type MouseEvent } from "react";
-import {
-  Check,
-  Copy,
-  ExternalLink,
-  Mail,
-  Phone,
-  RotateCw,
-} from "lucide-react";
+import { Check, Copy, ExternalLink, Mail, RotateCw } from "lucide-react";
 import { AatLogo } from "@/components/brand/AatLogo";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
 import { idCardCopy } from "@/data/hero";
@@ -131,7 +124,7 @@ export function TvaIdCard3D() {
                 </span>
               </div>
 
-              <p className="mt-3 font-mono text-[10px] tracking-[0.18em] text-[#B3A38E]">
+              <p className="mt-4 font-mono text-[10px] tracking-[0.18em] text-[#B3A38E]">
                 {pickText(idCardCopy.backHeader, locale)}
               </p>
               <h2 className="mt-1 font-display text-2xl tracking-wider text-[#F3EAD9]">
@@ -141,15 +134,18 @@ export function TvaIdCard3D() {
                 {pickText(profileData.role, locale)}
               </p>
 
-              <div className="mt-4 space-y-2">
+              <div className="mt-5 space-y-2.5">
                 <button
                   type="button"
                   onClick={handleCopyEmail}
                   data-testid="id-card-copy-email"
-                  className="flex min-h-10 w-full items-center justify-between gap-2 rounded-sm border border-[#3A2D22] bg-[#1C1611] px-3 py-2 text-left font-mono text-[11px] text-[#F3EAD9] transition-colors hover:border-[#EE7D26]"
+                  className="flex min-h-11 w-full items-center justify-between gap-2 rounded-sm border border-[#3A2D22] bg-[#1C1611] px-3 py-2 text-left font-mono text-[11px] text-[#F3EAD9] transition-colors hover:border-[#EE7D26]"
                 >
                   <span className="flex items-center gap-2 truncate">
-                    <Mail className="h-3.5 w-3.5 shrink-0 text-[#EE7D26]" aria-hidden="true" />
+                    <Mail
+                      className="h-3.5 w-3.5 shrink-0 text-[#EE7D26]"
+                      aria-hidden="true"
+                    />
                     <span className="truncate">{profileData.email}</span>
                   </span>
                   {copied ? (
@@ -158,70 +154,63 @@ export function TvaIdCard3D() {
                       {pickText(idCardCopy.copied, locale)}
                     </span>
                   ) : (
-                    <Copy className="h-3.5 w-3.5 shrink-0 text-[#B3A38E]" aria-hidden="true" />
+                    <Copy
+                      className="h-3.5 w-3.5 shrink-0 text-[#B3A38E]"
+                      aria-hidden="true"
+                    />
                   )}
                 </button>
 
-                <a
-                  href={profileData.phoneHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={(event) => event.stopPropagation()}
-                  className="flex min-h-10 w-full items-center justify-between gap-2 rounded-sm border border-[#3A2D22] bg-[#1C1611] px-3 py-2 font-mono text-[11px] text-[#F3EAD9] transition-colors hover:border-[#EE7D26]"
-                >
-                  <span className="flex items-center gap-2">
-                    <Phone className="h-3.5 w-3.5 shrink-0 text-[#EE7D26]" aria-hidden="true" />
-                    <span>{profileData.phoneDisplay}</span>
-                  </span>
-                  <ExternalLink className="h-3 w-3 text-[#B3A38E]" aria-hidden="true" />
-                </a>
-
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   <a
                     href={profileData.linkedinUrl}
                     target="_blank"
                     rel="noreferrer"
                     onClick={(event) => event.stopPropagation()}
-                    className="flex min-h-10 items-center justify-center gap-1.5 rounded-sm border border-[#3A2D22] bg-[#1C1611] px-2 font-mono text-[11px] text-[#F3EAD9] transition-colors hover:border-[#EE7D26]"
+                    className="flex min-h-11 items-center justify-center gap-1.5 rounded-sm border border-[#3A2D22] bg-[#1C1611] px-2 font-mono text-[11px] text-[#F3EAD9] transition-colors hover:border-[#EE7D26]"
                   >
                     <span>LinkedIn</span>
-                    <ExternalLink className="h-3 w-3 text-[#EE7D26]" aria-hidden="true" />
+                    <ExternalLink
+                      className="h-3 w-3 text-[#EE7D26]"
+                      aria-hidden="true"
+                    />
                   </a>
                   <a
                     href={profileData.githubUrl}
                     target="_blank"
                     rel="noreferrer"
                     onClick={(event) => event.stopPropagation()}
-                    className="flex min-h-10 items-center justify-center gap-1.5 rounded-sm border border-[#3A2D22] bg-[#1C1611] px-2 font-mono text-[11px] text-[#F3EAD9] transition-colors hover:border-[#EE7D26]"
+                    className="flex min-h-11 items-center justify-center gap-1.5 rounded-sm border border-[#3A2D22] bg-[#1C1611] px-2 font-mono text-[11px] text-[#F3EAD9] transition-colors hover:border-[#EE7D26]"
                   >
                     <span>GitHub</span>
-                    <ExternalLink className="h-3 w-3 text-[#EE7D26]" aria-hidden="true" />
+                    <ExternalLink
+                      className="h-3 w-3 text-[#EE7D26]"
+                      aria-hidden="true"
+                    />
                   </a>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-[#3A2D22] pt-3">
-              <div className="flex items-center gap-2.5">
-                <svg
-                  viewBox="0 0 21 21"
-                  className="h-11 w-11 rounded-xs bg-[#F3EAD9] p-1 text-[#111520]"
-                  aria-hidden="true"
-                >
-                  <path
-                    fill="currentColor"
-                    d="M0 0h7v7H0V0zm1 1v5h5V1H1zm1 1h3v3H2V2zm12-2h7v7h-7V0zm1 1v5h5V1h-5zm1 1h3v3h-3V2zM0 14h7v7H0v-7zm1 1v5h5v-5H1zm1 1h3v3H2v-3zm7-14h2v2H9V2zm3 0h1v3h-1V2zM9 6h3v2H9V6zm5 3h2v2h-2V9zm3 0h4v2h-4V9zM9 10h4v2H9v-2zm0 4h2v3H9v-3zm3 1h3v2h-3v-2zm4-2h2v4h-2v-4zm3 3h2v5h-2v-5zm-6 3h4v2h-4v-2z"
-                  />
-                </svg>
-                <span className="font-mono text-[10px] tracking-wider text-[#B3A38E]">
+            <div className="flex items-center gap-3 border-t border-[#3A2D22] pt-3">
+              <svg
+                viewBox="0 0 21 21"
+                className="h-12 w-12 shrink-0 rounded-xs bg-[#F3EAD9] p-1 text-[#111520]"
+                aria-hidden="true"
+              >
+                <path
+                  fill="currentColor"
+                  d="M0 0h7v7H0V0zm1 1v5h5V1H1zm1 1h3v3H2V2zm12-2h7v7h-7V0zm1 1v5h5V1h-5zm1 1h3v3h-3V2zM0 14h7v7H0v-7zm1 1v5h5v-5H1zm1 1h3v3H2v-3zm7-14h2v2H9V2zm3 0h1v3h-1V2zM9 6h3v2H9V6zm5 3h2v2h-2V9zm3 0h4v2h-4V9zM9 10h4v2H9v-2zm0 4h2v3H9v-3zm3 1h3v2h-3v-2zm4-2h2v4h-2v-4zm3 3h2v5h-2v-5zm-6 3h4v2h-4v-2z"
+                />
+              </svg>
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] font-bold tracking-wider text-[#EE7D26]">
                   {pickText(idCardCopy.qrCaption, locale)}
-                </span>
+                </p>
+                <p className="truncate font-mono text-[10px] text-[#B3A38E]">
+                  {profileData.linkedinDisplay}
+                </p>
               </div>
-
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#EE7D26]">
-                <RotateCw className="h-3 w-3" aria-hidden="true" />
-                {pickText(idCardCopy.flipBackButton, locale)}
-              </span>
             </div>
           </div>
         </div>

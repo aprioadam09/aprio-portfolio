@@ -79,7 +79,7 @@ export function TemPadShell() {
           "flex flex-col overflow-hidden border-2 border-[#EE7D26] bg-[#1C1611] shadow-[0_24px_80px_rgba(0,0,0,0.85)]",
           isFullscreen
             ? "h-dvh w-screen rounded-none"
-            : "max-h-[88dvh] w-full max-w-4xl rounded-xl",
+            : "h-[min(86dvh,700px)] w-full max-w-5xl rounded-xl",
         )}
       >
         {/* Top TemPad Hardware Bezel Bar */}

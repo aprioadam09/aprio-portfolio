@@ -119,15 +119,39 @@ body {
 
 .tva-marquee-left {
   animation: tva-marquee-left 34s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
 }
 
 .tva-marquee-right {
   animation: tva-marquee-right 38s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translate3d(-50%, 0, 0);
 }
 
 .tva-marquee-row:hover .tva-marquee-left,
 .tva-marquee-row:hover .tva-marquee-right {
   animation-play-state: paused;
+}
+
+.tva-slim-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #3A2D22 transparent;
+}
+
+.tva-slim-scroll::-webkit-scrollbar {
+  height: 4px;
+}
+
+.tva-slim-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tva-slim-scroll::-webkit-scrollbar-thumb {
+  background: #3A2D22;
+  border-radius: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

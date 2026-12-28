@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Download, ExternalLink, Mail } from "lucide-react";
+import { Check, Copy, ExternalLink, FileText, Mail } from "lucide-react";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
+import { useTemPad } from "@/context/TemPadContext";
 import { pickText } from "@/data/i18n";
 import { profileData } from "@/data/profile";
 import { contactCopy } from "@/data/projects";
 
 export function ContactSection() {
   const { locale } = usePortfolioPreferences();
+  const { openTemPad } = useTemPad();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -104,17 +106,18 @@ export function ContactSection() {
                   <ExternalLink className="h-3 w-3 text-[#EE7D26]" aria-hidden="true" />
                 </span>
               </a>
-              <a
-                href={profileData.cvPath}
-                download={profileData.cvFilename}
-                className="flex items-center justify-between gap-2 pt-1 text-[#EE7D26] hover:text-[#F3A01E]"
+              <button
+                type="button"
+                onClick={() => openTemPad("dossier")}
+                data-testid="contact-preview-cv"
+                className="flex w-full items-center justify-between gap-2 pt-1 text-[#EE7D26] hover:text-[#F3A01E]"
               >
                 <span>RESUME PDF</span>
                 <span className="inline-flex items-center gap-1 font-bold">
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  {pickText(contactCopy.downloadCv, locale)}
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  {pickText(contactCopy.previewCv, locale)}
                 </span>
-              </a>
+              </button>
             </div>
           </div>
         </div>

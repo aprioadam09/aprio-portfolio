@@ -21,6 +21,18 @@ test.describe("M3 One-Screen Capabilities & Loki CRT Sacred Timeline", () => {
     await expect(page.getByTestId("skill-track-data-web")).toContainText(
       "Supabase",
     );
+    await expect(page.getByTestId("skill-track-data-web")).toContainText(
+      "Remotion",
+    );
+    await expect(page.getByTestId("skill-track-embedded-iot")).toContainText(
+      "ESP32",
+    );
+    await expect(page.getByTestId("skill-track-embedded-iot")).toContainText(
+      "CANopen",
+    );
+    await expect(page.getByTestId("skills-tracks-container")).not.toContainText(
+      "Canva",
+    );
     await page.getByTestId("skills-marquee-toggle").click();
     await expect(page.getByTestId("skills-tracks-container")).toHaveAttribute(
       "data-mode",

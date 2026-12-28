@@ -73,7 +73,8 @@ export const contactCopy = {
   emailMe: { en: "Send Email", id: "Kirim Email" },
   copyEmail: { en: "Copy Email", id: "Salin Email" },
   copied: { en: "Copied", id: "Tersalin" },
-  downloadCv: { en: "Download CV", id: "Download CV" },
+  downloadCv: { en: "Download PDF", id: "Download PDF" },
+  previewCv: { en: "Preview CV", id: "Lihat CV" },
 } as const;
 
 export const tempadCopy = {

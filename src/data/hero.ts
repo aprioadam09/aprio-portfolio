@@ -92,8 +92,8 @@ export const heroCopy = {
     id: "Buka AI Lab",
   },
   ctaCv: {
-    en: "Download CV",
-    id: "Download CV",
+    en: "View CV",
+    id: "Lihat CV",
   },
   scrambleHint: {
     en: "Hover or click to re-scramble",

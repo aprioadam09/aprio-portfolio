@@ -21,12 +21,14 @@ import {
   UnifrakturMaguntia,
   Yeseva_One,
 } from "next/font/google";
+import { SoundtrackDock } from "@/components/audio/SoundtrackDock";
 import { ChronoCompanion } from "@/components/chrono/ChronoCompanion";
 import { CrtOverlay } from "@/components/layout/CrtOverlay";
 import { ShellFooter } from "@/components/layout/ShellFooter";
 import { TopBar } from "@/components/layout/TopBar";
 import { TemPadShell } from "@/components/tempad/TemPadShell";
 import { PortfolioPreferencesProvider } from "@/context/PortfolioPreferencesContext";
+import { SoundtrackProvider } from "@/context/SoundtrackContext";
 import { TemPadProvider } from "@/context/TemPadContext";
 import "./globals.css";
 
@@ -91,16 +93,19 @@ export default function RootLayout({
     <html lang="en" className={fontVars}>
       <body className="antialiased">
         <PortfolioPreferencesProvider>
-          <TemPadProvider>
-            <CrtOverlay />
-            <div className="relative flex min-h-dvh flex-col">
-              <TopBar />
-              <main className="flex-1">{children}</main>
-              <ShellFooter />
-            </div>
-            <ChronoCompanion />
-            <TemPadShell />
-          </TemPadProvider>
+          <SoundtrackProvider>
+            <TemPadProvider>
+              <CrtOverlay />
+              <div className="relative flex min-h-dvh flex-col">
+                <TopBar />
+                <main className="flex-1">{children}</main>
+                <ShellFooter />
+              </div>
+              <SoundtrackDock />
+              <ChronoCompanion />
+              <TemPadShell />
+            </TemPadProvider>
+          </SoundtrackProvider>
         </PortfolioPreferencesProvider>
       </body>
     </html>

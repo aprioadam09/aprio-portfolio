@@ -20,6 +20,7 @@ export function SkillsMatrix() {
   const [manualStaticGrid, setManualStaticGrid] = useState(false);
 
   const isStaticGrid = manualStaticGrid || Boolean(prefersReducedMotion);
+  const totalTools = marqueeTracks.reduce((sum, t) => sum + t.items.length, 0);
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_0.4fr]">
@@ -27,7 +28,7 @@ export function SkillsMatrix() {
         <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#3A2D22] pb-2.5">
           <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-[#B3A38E]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
-            <span>32 VERIFIED TOOLS // 3 TRACKS</span>
+            <span>{`${totalTools} VERIFIED TOOLS // 3 TRACKS`}</span>
           </div>
 
           <button
@@ -59,62 +60,60 @@ export function SkillsMatrix() {
           data-mode={isStaticGrid ? "grid" : "marquee"}
           className="space-y-3"
         >
-          {marqueeTracks.map((track) => {
-            const loopItems = isStaticGrid
-              ? track.items
-              : [...track.items, ...track.items];
-
-            return (
-              <div
-                key={track.id}
-                data-testid={`skill-track-${track.id}`}
-                className="space-y-1.5"
-              >
-                <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.16em]">
-                  <span className="text-[#EE7D26]">
-                    {`${track.code} // ${pickText(track.label, locale)}`}
+          {marqueeTracks.map((track) => (
+            <div
+              key={track.id}
+              data-testid={`skill-track-${track.id}`}
+              className="space-y-1.5"
+            >
+              <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.16em]">
+                <span className="text-[#EE7D26]">
+                  {`${track.code} // ${pickText(track.label, locale)}`}
+                </span>
+                {!isStaticGrid && (
+                  <span className="text-[#B3A38E]/70">
+                    {track.direction === "left" ? "<<<" : ">>>"}
                   </span>
-                  {!isStaticGrid && (
-                    <span className="text-[#B3A38E]/70">
-                      {track.direction === "left" ? "<<<" : ">>>"}
-                    </span>
-                  )}
-                </div>
+                )}
+              </div>
 
-                {isStaticGrid ? (
-                  <div className="flex flex-wrap gap-1.5">
-                    {track.items.map((item) => (
-                      <div
-                        key={item.name}
-                        className="group inline-flex items-center gap-2 rounded-sm border border-[#3A2D22] bg-[#14100C] px-2.5 py-1.5 text-[#F3EAD9] transition-colors hover:border-[#EE7D26] hover:bg-[#261E17]"
-                      >
-                        <ToolIcon
-                          iconKey={item.iconKey}
-                          className="h-4 w-4 shrink-0 text-[#F3A01E] transition-colors group-hover:text-[#EE7D26]"
-                        />
-                        <span className="whitespace-nowrap font-mono text-[11px] text-[#F3EAD9]">
-                          {item.name}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="tva-marquee-row tva-marquee-mask overflow-hidden py-0.5">
+              {isStaticGrid ? (
+                <div className="tva-slim-scroll flex flex-nowrap gap-1.5 overflow-x-auto pb-1">
+                  {track.items.map((item) => (
                     <div
-                      className={cn(
-                        "flex w-max gap-2",
-                        track.direction === "left"
-                          ? "tva-marquee-left"
-                          : "tva-marquee-right",
-                      )}
+                      key={item.name}
+                      className="group inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-[#3A2D22] bg-[#14100C] px-2.5 py-1.5 text-[#F3EAD9] transition-colors hover:border-[#EE7D26] hover:bg-[#261E17]"
                     >
-                      {loopItems.map((item, idx) => {
-                        const isDuplicate = idx >= track.items.length;
-                        return (
+                      <ToolIcon
+                        iconKey={item.iconKey}
+                        className="h-4 w-4 shrink-0 text-[#F3A01E] transition-colors group-hover:text-[#EE7D26]"
+                      />
+                      <span className="whitespace-nowrap font-mono text-[11px] text-[#F3EAD9]">
+                        {item.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="tva-marquee-row tva-marquee-mask overflow-hidden py-0.5">
+                  <div
+                    className={cn(
+                      "flex w-max",
+                      track.direction === "left"
+                        ? "tva-marquee-left"
+                        : "tva-marquee-right",
+                    )}
+                  >
+                    {[0, 1].map((copyIdx) => (
+                      <div
+                        key={copyIdx}
+                        aria-hidden={copyIdx === 1 ? "true" : undefined}
+                        className="flex shrink-0 gap-2 pr-2"
+                      >
+                        {track.items.map((item) => (
                           <div
-                            key={`${track.id}-${item.name}-${idx}`}
-                            aria-hidden={isDuplicate ? "true" : undefined}
-                            className="group inline-flex shrink-0 items-center gap-2 rounded-sm border border-[#3A2D22] bg-[#14100C] px-3 py-1.5 text-[#F3EAD9] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#EE7D26] hover:bg-[#261E17] hover:shadow-[0_0_12px_rgba(238,125,38,0.2)]"
+                            key={`${track.id}-${copyIdx}-${item.name}`}
+                            className="group inline-flex shrink-0 items-center gap-2 rounded-sm border border-[#3A2D22] bg-[#14100C] px-3 py-1.5 text-[#F3EAD9] transition-colors duration-200 hover:border-[#EE7D26] hover:bg-[#261E17] hover:shadow-[0_0_12px_rgba(238,125,38,0.2)]"
                           >
                             <ToolIcon
                               iconKey={item.iconKey}
@@ -124,14 +123,14 @@ export function SkillsMatrix() {
                               {item.name}
                             </span>
                           </div>
-                        );
-                      })}
-                    </div>
+                        ))}
+                      </div>
+                    ))}
                   </div>
-                )}
-              </div>
-            );
-          })}
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       </div>
 

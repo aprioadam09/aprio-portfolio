@@ -7,6 +7,23 @@ test.describe("M4 Project Archive, TemPad OS Core & Dispatch Contact", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
+    // Verify floating Soundtrack Dock controls are visible outside TemPad
+    await expect(page.getByTestId("soundtrack-dock")).toBeVisible();
+    await page.getByTestId("soundtrack-vol-up").click();
+    await expect(page.getByTestId("soundtrack-vol-value")).toContainText("45%");
+    await page.getByTestId("soundtrack-next").click();
+    await expect(page.getByTestId("soundtrack-track-title")).toContainText(
+      "Loki Green",
+    );
+
+    // Verify Hero View CV opens TemPad Dossier PDF preview directly
+    await page.getByTestId("hero-preview-cv").click();
+    await expect(page.getByTestId("tempad-os-modal")).toBeVisible();
+    await expect(page.getByTestId("tempad-cv-iframe")).toBeVisible();
+    await expect(page.getByTestId("tempad-cv-download")).toBeVisible();
+    await page.getByTestId("tempad-close-btn").click();
+    await expect(page.getByTestId("tempad-os-modal")).toHaveCount(0);
+
     // Verify Pinned Horizontal Project Showcase counter & All Projects Directory Modal
     await expect(page.getByTestId("archive-track-counter")).toContainText(
       "01 / 11",

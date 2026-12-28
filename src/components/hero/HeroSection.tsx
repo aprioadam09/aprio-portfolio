@@ -1,13 +1,12 @@
 "use client";
 
-import { Download, Terminal } from "lucide-react";
+import { FileText, Terminal } from "lucide-react";
 import { LokiScrambleWord } from "@/components/hero/LokiScrambleWord";
 import { TvaIdCard3D } from "@/components/hero/TvaIdCard3D";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
 import { useTemPad } from "@/context/TemPadContext";
 import { heroCopy } from "@/data/hero";
 import { pickText } from "@/data/i18n";
-import { profileData } from "@/data/profile";
 
 export function HeroSection() {
   const { locale } = usePortfolioPreferences();
@@ -54,14 +53,15 @@ export function HeroSection() {
               <span>{pickText(heroCopy.ctaLab, locale)}</span>
             </button>
 
-            <a
-              href={profileData.cvPath}
-              download={profileData.cvFilename}
+            <button
+              type="button"
+              onClick={() => openTemPad("dossier")}
+              data-testid="hero-preview-cv"
               className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-[#3A2D22] bg-[#1C1611] px-5 font-mono text-xs font-bold tracking-wider text-[#F3EAD9] transition-colors hover:border-[#EE7D26] hover:bg-[#261E17]"
             >
-              <Download className="h-4 w-4 text-[#EE7D26]" aria-hidden="true" />
+              <FileText className="h-4 w-4 text-[#EE7D26]" aria-hidden="true" />
               <span>{pickText(heroCopy.ctaCv, locale)}</span>
-            </a>
+            </button>
           </div>
 
           <div className="mt-9 grid w-full max-w-xl grid-cols-3 gap-3 border-t border-[#3A2D22] pt-6">

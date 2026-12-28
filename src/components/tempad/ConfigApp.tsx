@@ -1,20 +1,26 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Globe, Monitor, Music, Play, Square, Volume2, VolumeX } from "lucide-react";
+import {
+  Globe,
+  Monitor,
+  Music,
+  Pause,
+  Play,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
+import { SOUNDTRACK_LIST, useSoundtrack } from "@/context/SoundtrackContext";
 import { pickText, shellCopy } from "@/data/i18n";
 import { playTempadSfx } from "@/lib/audio/tempadSynthSfx";
-
-const SOUNDTRACKS = [
-  { id: "0KOZ3VbPB0k", title: "TVA Theme — Loki OST" },
-  { id: "183tEhupiSQ", title: "Loki Green Theme — Suite" },
-] as const;
 
 export function ConfigApp() {
   const { locale, crtFx, sfxEnabled, toggleLocale, toggleCrtFx, toggleSfx } =
     usePortfolioPreferences();
-  const [activeTrack, setActiveTrack] = useState<string | null>(null);
+  const { isPlaying, trackIndex, volume, isMuted, selectTrack, togglePlay } =
+    useSoundtrack();
+
   const [diag, setDiag] = useState({
     wasm: false,
     webgl: false,
@@ -100,62 +106,42 @@ export function ConfigApp() {
         </button>
       </div>
 
-      {/* YouTube IFrame Soundtrack Player (strictly paused/unloaded by default) */}
+      {/* Synced Global Background Soundtrack Selector */}
       <div className="rounded-sm border border-[#3A2D22] bg-[#14100C] p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-mono text-xs font-bold tracking-wider text-[#EE7D26]">
             <Music className="h-4 w-4" aria-hidden="true" />
-            <span>LOKI / TVA SOUNDTRACK (YOUTUBE)</span>
+            <span>LOKI / TVA BACKGROUND SOUNDTRACK</span>
           </div>
-          {activeTrack && (
-            <button
-              type="button"
-              onClick={() => setActiveTrack(null)}
-              className="inline-flex items-center gap-1 rounded-xs border border-[#E0492B]/60 px-2 py-0.5 font-mono text-[10px] text-[#E0492B] hover:bg-[#E0492B] hover:text-[#14100C]"
-            >
-              <Square className="h-2.5 w-2.5" aria-hidden="true" />
-              STOP
-            </button>
-          )}
+          <span className="font-mono text-[10px] text-[#B3A38E]">
+            {isMuted ? "MUTED" : `VOL ${volume}%`}
+          </span>
         </div>
 
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {SOUNDTRACKS.map((track) => {
-            const playing = activeTrack === track.id;
+          {SOUNDTRACK_LIST.map((track, idx) => {
+            const active = trackIndex === idx && isPlaying;
             return (
               <button
                 key={track.id}
                 type="button"
                 onClick={() => {
                   playTempadSfx("click", sfxEnabled);
-                  setActiveTrack(playing ? null : track.id);
+                  if (trackIndex === idx) togglePlay();
+                  else selectTrack(idx);
                 }}
                 className="flex min-h-10 items-center justify-between rounded-xs border border-[#3A2D22] bg-[#1C1611] px-3 font-mono text-[11px] text-[#F3EAD9] hover:border-[#EE7D26]"
               >
                 <span className="truncate">{track.title}</span>
-                <Play
-                  className={
-                    playing
-                      ? "h-3.5 w-3.5 text-[#34D399]"
-                      : "h-3.5 w-3.5 text-[#EE7D26]"
-                  }
-                  aria-hidden="true"
-                />
+                {active ? (
+                  <Pause className="h-3.5 w-3.5 text-[#34D399]" aria-hidden="true" />
+                ) : (
+                  <Play className="h-3.5 w-3.5 text-[#EE7D26]" aria-hidden="true" />
+                )}
               </button>
             );
           })}
         </div>
-
-        {activeTrack && (
-          <div className="mt-3 overflow-hidden rounded-xs border border-[#3A2D22]">
-            <iframe
-              title="TVA Soundtrack Player"
-              src={`https://www.youtube-nocookie.com/embed/${activeTrack}?autoplay=1`}
-              allow="autoplay; encrypted-media"
-              className="h-24 w-full"
-            />
-          </div>
-        )}
       </div>
 
       {/* Browser AI Runtime Diagnostics */}

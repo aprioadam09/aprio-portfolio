@@ -1,4 +1,12 @@
-import type { LocalizedText, SkillGroup } from "@/types/portfolio";
+import type { LocalizedText, SkillGroup, SkillItem } from "@/types/portfolio";
+
+export interface MarqueeTrack {
+  id: string;
+  code: string;
+  direction: "left" | "right";
+  label: LocalizedText;
+  items: SkillItem[];
+}
 
 export const capabilitiesCopy = {
   sectionCode: "SEC-02",
@@ -6,9 +14,13 @@ export const capabilitiesCopy = {
     en: "TECH STACK & GITHUB ACTIVITY",
     id: "TECH STACK & AKTIVITAS GITHUB",
   },
-  allTab: {
-    en: "ALL",
-    id: "SEMUA",
+  marqueeMode: {
+    en: "GRID VIEW",
+    id: "MODE GRID",
+  },
+  gridMode: {
+    en: "RESUME MARQUEE",
+    id: "JALANKAN MARQUEE",
   },
   softSkillsTitle: {
     en: "SOFT SKILLS",
@@ -46,45 +58,42 @@ export const capabilitiesCopy = {
   more: { en: "More", id: "Banyak" },
 } as const;
 
-export const skillGroups: SkillGroup[] = [
+export const marqueeTracks: MarqueeTrack[] = [
   {
-    groupId: "ai-cv",
+    id: "ai-llm",
+    code: "01",
+    direction: "left",
     label: {
-      en: "AI & EDGE CV",
-      id: "AI & EDGE CV",
+      en: "AI, EDGE CV & LLM",
+      id: "AI, EDGE CV & LLM",
     },
     items: [
       { name: "Python", iconKey: "python" },
       { name: "PyTorch", iconKey: "pytorch" },
-      { name: "TensorFlow / TFLite", iconKey: "tensorflow" },
+      { name: "TensorFlow", iconKey: "tensorflow" },
       { name: "ONNX", iconKey: "onnx" },
       { name: "OpenCV", iconKey: "opencv" },
       { name: "MediaPipe", iconKey: "mediapipe" },
       { name: "YOLO", iconKey: "yolo" },
-    ],
-  },
-  {
-    groupId: "llm-data",
-    label: {
-      en: "LLM & DATA",
-      id: "LLM & DATA",
-    },
-    items: [
       { name: "Ollama", iconKey: "ollama" },
       { name: "Qdrant", iconKey: "qdrant" },
       { name: "FastAPI", iconKey: "fastapi" },
-      { name: "PostgreSQL / Neon", iconKey: "postgres" },
-      { name: "SQLite", iconKey: "sqlite" },
-      { name: "MySQL", iconKey: "mysql" },
     ],
   },
   {
-    groupId: "web-auto",
+    id: "data-web",
+    code: "02",
+    direction: "right",
     label: {
-      en: "WEB & AUTO",
-      id: "WEB & OTOMASI",
+      en: "DATABASE, WEB & AUTOMATION",
+      id: "DATABASE, WEB & OTOMASI",
     },
     items: [
+      { name: "PostgreSQL", iconKey: "postgres" },
+      { name: "Neon", iconKey: "neon" },
+      { name: "Supabase", iconKey: "supabase" },
+      { name: "SQLite", iconKey: "sqlite" },
+      { name: "MySQL", iconKey: "mysql" },
       { name: "TypeScript", iconKey: "typescript" },
       { name: "Next.js", iconKey: "nextjs" },
       { name: "React", iconKey: "react" },
@@ -96,10 +105,12 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
-    groupId: "embedded-iot",
+    id: "embedded-creative",
+    code: "03",
+    direction: "left",
     label: {
-      en: "EMBEDDED & IOT",
-      id: "EMBEDDED & IOT",
+      en: "EMBEDDED, IOT & CREATIVE",
+      id: "EMBEDDED, IOT & KREATIF",
     },
     items: [
       { name: "C / C++", iconKey: "cpp" },
@@ -107,15 +118,6 @@ export const skillGroups: SkillGroup[] = [
       { name: "STM32 / CANopen", iconKey: "stm32" },
       { name: "MQTT", iconKey: "mqtt" },
       { name: "Node-RED", iconKey: "nodered" },
-    ],
-  },
-  {
-    groupId: "creative",
-    label: {
-      en: "CREATIVE",
-      id: "KREATIF",
-    },
-    items: [
       { name: "Remotion", iconKey: "remotion" },
       { name: "Premiere Pro", iconKey: "premiere" },
       { name: "Photoshop", iconKey: "photoshop" },
@@ -123,6 +125,12 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
 ];
+
+export const skillGroups: SkillGroup[] = marqueeTracks.map((track) => ({
+  groupId: track.id,
+  label: track.label,
+  items: track.items,
+}));
 
 export const softSkills: LocalizedText[] = [
   { en: "Analytical Thinking", id: "Analytical Thinking" },

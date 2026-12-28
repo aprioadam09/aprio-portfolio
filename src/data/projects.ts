@@ -30,6 +30,30 @@ export const archiveCopy = {
     en: "Internal corporate project. Source code, client names, and real operational figures are omitted under NDA.",
     id: "Project internal perusahaan. Source code, nama klien, dan data operasional asli tidak ditampilkan karena NDA.",
   },
+  allProjectsBtn: {
+    en: "All Projects",
+    id: "Semua Proyek",
+  },
+  allProjectsTitle: {
+    en: "COMPLETE PROJECT DIRECTORY",
+    id: "DIREKTORI LENGKAP PROYEK",
+  },
+  searchPlaceholder: {
+    en: "Search by title, stack, or case code...",
+    id: "Cari judul, tech stack, atau kode kasus...",
+  },
+  scrollHint: {
+    en: "Scroll down or use arrows to browse projects",
+    id: "Scroll ke bawah atau pakai panah untuk geser proyek",
+  },
+  swipeHint: {
+    en: "Swipe sideways to browse projects",
+    id: "Geser ke samping untuk melihat proyek lain",
+  },
+  noMatches: {
+    en: "No matching projects found.",
+    id: "Tidak ada proyek yang cocok.",
+  },
 } as const;
 
 export const contactCopy = {

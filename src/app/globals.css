@@ -51,7 +51,7 @@ body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-plus-jakarta-sans), system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100dvh;
 }
 
@@ -80,4 +80,59 @@ body {
 *:focus-visible {
   outline: 2px solid var(--tva-orange);
   outline-offset: 2px;
+}
+
+@keyframes tva-marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes tva-marquee-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tva-marquee-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 5%,
+    black 95%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 5%,
+    black 95%,
+    transparent 100%
+  );
+}
+
+.tva-marquee-left {
+  animation: tva-marquee-left 34s linear infinite;
+}
+
+.tva-marquee-right {
+  animation: tva-marquee-right 38s linear infinite;
+}
+
+.tva-marquee-row:hover .tva-marquee-left,
+.tva-marquee-row:hover .tva-marquee-right {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tva-marquee-left,
+  .tva-marquee-right {
+    animation: none;
+  }
 }

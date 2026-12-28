@@ -7,12 +7,26 @@ test.describe("M3 One-Screen Capabilities & Loki CRT Sacred Timeline", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
-    // Verify tabbed Tech Stack console
-    await expect(page.getByTestId("skill-tab-all")).toBeVisible();
-    await page.getByTestId("skill-tab-ai-cv").click();
-    await expect(page.getByTestId("skills-chip-grid")).toContainText("PyTorch");
-    await expect(page.getByTestId("skills-chip-grid")).not.toContainText("Remotion");
-    await page.getByTestId("skill-tab-all").click();
+    // Verify 3-track alternating Tech Stack marquee, Pause/Grid toggle, and PostgreSQL/Neon/Supabase split
+    await expect(page.getByTestId("skills-tracks-container")).toHaveAttribute(
+      "data-mode",
+      "marquee",
+    );
+    await expect(page.getByTestId("skill-track-data-web")).toContainText(
+      "PostgreSQL",
+    );
+    await expect(page.getByTestId("skill-track-data-web")).toContainText(
+      "Neon",
+    );
+    await expect(page.getByTestId("skill-track-data-web")).toContainText(
+      "Supabase",
+    );
+    await page.getByTestId("skills-marquee-toggle").click();
+    await expect(page.getByTestId("skills-tracks-container")).toHaveAttribute(
+      "data-mode",
+      "grid",
+    );
+    await page.getByTestId("skills-marquee-toggle").click();
 
     // Verify GitHub heatmap loaded
     await expect(page.getByTestId("github-heatmap")).toBeVisible();

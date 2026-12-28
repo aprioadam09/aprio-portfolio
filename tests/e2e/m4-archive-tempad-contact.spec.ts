@@ -7,6 +7,19 @@ test.describe("M4 Project Archive, TemPad OS Core & Dispatch Contact", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
+    // Verify Pinned Horizontal Project Showcase counter & All Projects Directory Modal
+    await expect(page.getByTestId("archive-track-counter")).toContainText(
+      "01 / 11",
+    );
+    await page.getByTestId("all-projects-btn").click();
+    await expect(page.getByTestId("all-projects-modal")).toBeVisible();
+    await page.getByTestId("all-projects-search").fill("SIAGA");
+    await expect(page.getByTestId("all-projects-modal")).toContainText(
+      "Peak-Season Operational Dashboard",
+    );
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("all-projects-modal")).toHaveCount(0);
+
     // Filter Project Archive
     await expect(page.getByTestId("project-card-cacnet-edge")).toBeVisible();
     await page.getByTestId("archive-filter-enterprise-web").click();
@@ -19,11 +32,11 @@ test.describe("M4 Project Archive, TemPad OS Core & Dispatch Contact", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("case-study-modal")).toHaveCount(0);
 
-    // Launch TemPad OS directly on SIBI demo from Archive
+    // Launch TemPad OS directly on CACNet demo from Archive
     await page.getByTestId("archive-filter-all").click();
-    await page.getByTestId("launch-demo-sibi-detector").click();
+    await page.getByTestId("launch-demo-cacnet-edge").click();
     await expect(page.getByTestId("tempad-os-modal")).toBeVisible();
-    await expect(page.getByTestId("tempad-app-ai-lab")).toContainText("SIBI");
+    await expect(page.getByTestId("tempad-app-ai-lab")).toContainText("CACNet");
 
     // Toggle Fullscreen OS mode
     await page.getByTestId("tempad-fullscreen-toggle").click();

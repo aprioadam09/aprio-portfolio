@@ -7,20 +7,32 @@ test.describe("M4 Project Archive, TemPad OS Core & Dispatch Contact", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
-    // Verify floating Soundtrack Dock controls are visible outside TemPad
-    await expect(page.getByTestId("soundtrack-dock")).toBeVisible();
+    // Verify Vinyl Disc Soundtrack Dock expands upward on click with TVA & Purpose Is Glorious
+    await expect(page.getByTestId("soundtrack-vinyl-btn")).toBeVisible();
+    await page.getByTestId("soundtrack-vinyl-btn").click();
+    await expect(page.getByTestId("soundtrack-popover")).toBeVisible();
+    await expect(page.getByTestId("soundtrack-track-title")).toContainText("TVA");
+    await expect(page.getByTestId("soundtrack-vol-value")).toContainText("20%");
     await page.getByTestId("soundtrack-vol-up").click();
-    await expect(page.getByTestId("soundtrack-vol-value")).toContainText("45%");
+    await expect(page.getByTestId("soundtrack-vol-value")).toContainText("30%");
     await page.getByTestId("soundtrack-next").click();
     await expect(page.getByTestId("soundtrack-track-title")).toContainText(
-      "Loki Green",
+      "Purpose Is Glorious",
     );
+    await page.getByTestId("soundtrack-vinyl-btn").click();
 
-    // Verify Hero View CV opens TemPad Dossier PDF preview directly
+    // Verify Hero View CV opens TemPad Dossier PDF preview with zoom/fit & Certificates sub-tab
     await page.getByTestId("hero-preview-cv").click();
     await expect(page.getByTestId("tempad-os-modal")).toBeVisible();
     await expect(page.getByTestId("tempad-cv-iframe")).toBeVisible();
-    await expect(page.getByTestId("tempad-cv-download")).toBeVisible();
+    await page.getByTestId("cv-zoom-in").click();
+    await expect(page.getByTestId("cv-zoom-level")).toContainText("115%");
+    await page.getByTestId("cv-fit-width").click();
+    await expect(page.getByTestId("cv-zoom-level")).toContainText("100%");
+    await page.getByTestId("dossier-tab-certs").click();
+    await expect(page.getByTestId("dossier-certificates-panel")).toContainText(
+      "IBM Granite",
+    );
     await page.getByTestId("tempad-close-btn").click();
     await expect(page.getByTestId("tempad-os-modal")).toHaveCount(0);
 

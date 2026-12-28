@@ -13,9 +13,10 @@ import {
   Pirata_One,
   Playfair_Display,
   Plus_Jakarta_Sans,
+  Press_Start_2P,
   Righteous,
+  Sigmar_One,
   Space_Mono,
-  Special_Elite,
   Syne,
   UnifrakturCook,
   UnifrakturMaguntia,
@@ -50,7 +51,8 @@ const yesevaOne = Yeseva_One({ weight: "400", subsets: ["latin"], variable: "--f
 const monoton = Monoton({ weight: "400", subsets: ["latin"], variable: "--font-monoton" });
 const orbitron = Orbitron({ weight: ["700"], subsets: ["latin"], variable: "--font-orbitron" });
 const syne = Syne({ weight: ["800"], subsets: ["latin"], variable: "--font-syne" });
-const specialElite = Special_Elite({ weight: "400", subsets: ["latin"], variable: "--font-elite" });
+const sigmarOne = Sigmar_One({ weight: "400", subsets: ["latin"], variable: "--font-sigmar-one" });
+const pressStart2p = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-press-start" });
 const righteous = Righteous({ weight: "400", subsets: ["latin"], variable: "--font-righteous" });
 const blackOpsOne = Black_Ops_One({ weight: "400", subsets: ["latin"], variable: "--font-blackops" });
 const audiowide = Audiowide({ weight: "400", subsets: ["latin"], variable: "--font-audiowide" });
@@ -78,7 +80,8 @@ const fontVars = [
   monoton.variable,
   orbitron.variable,
   syne.variable,
-  specialElite.variable,
+  sigmarOne.variable,
+  pressStart2p.variable,
   righteous.variable,
   blackOpsOne.variable,
   audiowide.variable,

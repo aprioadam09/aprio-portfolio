@@ -83,10 +83,10 @@ export const tempadCopy = {
   fullscreenOff: { en: "Exit Fullscreen", id: "Keluar Fullscreen" },
   close: { en: "Close TemPad", id: "Tutup TemPad" },
   apps: [
+    { id: "dossier", label: { en: "DOSSIER", id: "PROFIL" } },
     { id: "ai-lab", label: { en: "AI LAB", id: "AI LAB" } },
     { id: "terminal", label: { en: "TERMINAL", id: "TERMINAL" } },
     { id: "files", label: { en: "ARCHIVE", id: "ARSIP" } },
-    { id: "dossier", label: { en: "DOSSIER", id: "PROFIL" } },
     { id: "config", label: { en: "CONFIG", id: "PENGATURAN" } },
   ] as const,
 } as const;

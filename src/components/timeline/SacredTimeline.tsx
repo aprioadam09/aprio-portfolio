@@ -23,6 +23,8 @@ import { timelineCopy, timelineEntries } from "@/data/timeline";
 import { cn } from "@/lib/utils";
 import type { TimelineBranch } from "@/types/portfolio";
 
+const SACRED_SPINE_ENTRIES = timelineEntries.filter((e) => e.isMainSpine);
+
 function BranchIcon({ branch }: { branch: TimelineBranch }) {
   if (branch === "work") {
     return <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />;
@@ -56,8 +58,9 @@ export function SacredTimeline() {
     timelineEntries[timelineEntries.length - 1];
 
   const activeIndex = visibleEntries.findIndex((e) => e.id === activeNode.id);
-  const usePinnedScroll =
-    isDesktop && !prefersReducedMotion && visibleEntries.length > 1;
+
+  // Constant desktop pinned height prevents scroll-jump to SEC-04 when switching filters
+  const usePinnedScroll = isDesktop && !prefersReducedMotion;
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -72,14 +75,18 @@ export function SacredTimeline() {
     offset: ["start start", "end end"],
   });
 
+  // Pinned scroll glides ONLY through the 6 core Sacred Timeline nodes (Education + Work)
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    if (!usePinnedScroll || visibleEntries.length <= 1) return;
-    if (latest <= 0.01 || latest >= 0.995) return;
+    if (!usePinnedScroll || activeFilter === "awards-org") return;
+    if (latest <= 0.015 || latest >= 0.99) return;
+    const scrollPool =
+      activeFilter === "all" ? SACRED_SPINE_ENTRIES : visibleEntries;
+    if (scrollPool.length <= 1) return;
     const idx = Math.min(
-      visibleEntries.length - 1,
-      Math.max(0, Math.round(latest * (visibleEntries.length - 1))),
+      scrollPool.length - 1,
+      Math.max(0, Math.round(latest * (scrollPool.length - 1))),
     );
-    const nextNode = visibleEntries[idx];
+    const nextNode = scrollPool[idx];
     if (nextNode && nextNode.id !== selectedId) {
       setSelectedId(nextNode.id);
     }
@@ -103,15 +110,11 @@ export function SacredTimeline() {
     setSelectedId(visibleEntries[nextIdx].id);
   };
 
-  const wrapperHeight = usePinnedScroll
-    ? `${Math.max(180, visibleEntries.length * 44)}vh`
-    : undefined;
-
   return (
     <section
       id="timeline"
       ref={wrapperRef}
-      style={wrapperHeight ? { height: wrapperHeight } : undefined}
+      style={usePinnedScroll ? { height: "260vh" } : undefined}
       className="relative scroll-mt-16 border-b border-[#3A2D22] bg-[#14100C]"
     >
       <div
@@ -123,7 +126,7 @@ export function SacredTimeline() {
         )}
       >
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#3A2D22] pb-3">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-[#3A2D22] pb-3">
             <div className="flex items-center gap-3">
               <span className="bg-[#EE7D26] px-2 py-0.5 font-mono text-xs font-bold tracking-wider text-[#14100C]">
                 {timelineCopy.sectionCode}
@@ -162,6 +165,10 @@ export function SacredTimeline() {
             </div>
           </div>
 
+          <p className="mb-2.5 font-mono text-[10px] tracking-wider text-[#B3A38E]">
+            {pickText(timelineCopy.branchHint, locale)}
+          </p>
+
           <SacredTimelineMonitor
             locale={locale}
             visibleEntries={visibleEntries}
@@ -169,12 +176,12 @@ export function SacredTimeline() {
             onSelectNode={setSelectedId}
           />
 
-          {/* Fixed-Height Active Node Inspector Card (Zero vertical jitter across milestones) */}
+          {/* Fixed-Height Active Node Inspector Card (3 ATS Bullets, zero jitter) */}
           <article
             data-testid="timeline-inspector"
-            className="mt-4 flex min-h-[215px] flex-col rounded-sm border border-[#3A2D22] bg-[#1C1611] p-5 lg:h-[220px]"
+            className="mt-4 flex min-h-[235px] flex-col rounded-sm border border-[#3A2D22] bg-[#1C1611] p-5 lg:h-[245px]"
           >
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#3A2D22] pb-3">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#3A2D22] pb-2.5">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span
@@ -202,7 +209,7 @@ export function SacredTimeline() {
 
                 <h3
                   data-testid="timeline-inspector-org"
-                  className="mt-1.5 font-display text-2xl tracking-wide text-[#F3EAD9] sm:text-3xl"
+                  className="mt-1 font-display text-2xl tracking-wide text-[#F3EAD9] sm:text-3xl"
                 >
                   {activeNode.organization}
                 </h3>
@@ -236,7 +243,7 @@ export function SacredTimeline() {
               </div>
             </div>
 
-            <ul className="mt-3 flex-1 space-y-1.5 overflow-y-auto text-sm leading-relaxed text-[#B3A38E]">
+            <ul className="mt-2.5 flex-1 space-y-1.5 overflow-y-auto text-[13px] leading-relaxed text-[#B3A38E]">
               {activeNode.bullets.map((bullet, bIdx) => (
                 <li key={bIdx} className="flex items-start gap-2">
                   <span

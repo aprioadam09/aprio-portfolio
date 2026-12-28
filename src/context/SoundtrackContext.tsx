@@ -17,11 +17,11 @@ export interface SoundtrackItem {
 }
 
 export const SOUNDTRACK_LIST: SoundtrackItem[] = [
-  { id: "0KOZ3VbPB0k", title: "TVA Theme — Loki OST", shortTitle: "TVA Theme" },
+  { id: "0KOZ3VbPB0k", title: "TVA", shortTitle: "TVA" },
   {
     id: "183tEhupiSQ",
-    title: "Loki Green Theme — Suite",
-    shortTitle: "Loki Green",
+    title: "Purpose Is Glorious",
+    shortTitle: "Purpose Is Glorious",
   },
 ];
 
@@ -78,7 +78,7 @@ const SoundtrackContext = createContext<SoundtrackContextValue | null>(null);
 export function SoundtrackProvider({ children }: { children: ReactNode }) {
   const [trackIndex, setTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [volume, setVolume] = useState(35);
+  const [volume, setVolume] = useState(20);
   const [isMuted, setIsMuted] = useState(false);
 
   const playerRef = useRef<YTPlayerInstance | null>(null);

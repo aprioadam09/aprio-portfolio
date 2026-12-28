@@ -57,7 +57,8 @@ export const LOKI_CURATED_FONTS: LokiFontEntry[] = [
   { fontVar: "var(--font-blackops)", scale: 0.88 },
   { fontVar: "var(--font-audiowide)", scale: 0.76 },
   { fontVar: "var(--font-space-mono)", scale: 0.88 },
-  { fontVar: "var(--font-elite)", scale: 0.9 },
+  { fontVar: "var(--font-sigmar-one)", scale: 0.84 },
+  { fontVar: "var(--font-press-start)", scale: 0.62 },
 ];
 
 export const LOKI_PHOSPHOR_GREEN = "#34D399";

@@ -16,19 +16,25 @@ test.describe("M2 Hero, 3D Flip TVA ID Card & CHRONO Companion", () => {
     const boxAfter = await word.boundingBox();
     expect(boxBefore?.height).toBe(boxAfter?.height);
 
-    const fontIndices: string[] = [];
-    const colors: string[] = [];
-    for (let i = 0; i < 5; i++) {
-      const letter = page.getByTestId(`loki-letter-${i}`);
-      await expect(letter).toBeVisible();
-      fontIndices.push((await letter.getAttribute("data-font-index")) ?? "");
-      colors.push((await letter.getAttribute("data-color")) ?? "");
+    // Read all 5 letters atomically in one frame to avoid mid-scramble IPC skew
+    const snapshot = await page.evaluate(() => {
+      const items = [];
+      for (let i = 0; i < 5; i++) {
+        const el = document.querySelector(`[data-testid="loki-letter-${i}"]`);
+        items.push({
+          fontIndex: el?.getAttribute("data-font-index") ?? "",
+          color: el?.getAttribute("data-color") ?? "",
+        });
+      }
+      return items;
+    });
+    expect(new Set(snapshot.map((s) => s.fontIndex)).size).toBe(5);
+    for (let i = 1; i < snapshot.length; i++) {
+      expect(snapshot[i].color).not.toBe(snapshot[i - 1].color);
     }
-    expect(new Set(fontIndices).size).toBe(5);
-    for (let i = 1; i < colors.length; i++) {
-      expect(colors[i]).not.toBe(colors[i - 1]);
-    }
-    expect(colors.filter((c) => c === "#34D399").length).toBeLessThanOrEqual(2);
+    expect(
+      snapshot.filter((s) => s.color === "#34D399").length,
+    ).toBeLessThanOrEqual(2);
 
     // Flip TVA ID Card via click and verify state
     const card = page.getByTestId("tva-id-card");

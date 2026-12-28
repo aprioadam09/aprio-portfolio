@@ -17,10 +17,12 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], channel: "chrome" },
     },
   ],
-  webServer: {
-    command: "npm.cmd run dev",
-    url: "http://localhost:3002",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000,
-  },
+  webServer: process.env.PLAYWRIGHT_NO_SERVER
+    ? undefined
+    : {
+        command: "npm.cmd run dev",
+        url: "http://localhost:3002",
+        reuseExistingServer: !process.env.CI,
+        timeout: 120000,
+      },
 });

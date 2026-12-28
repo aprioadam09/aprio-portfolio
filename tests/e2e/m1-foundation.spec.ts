@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("M1 Foundation Shell", () => {
-  test("renders desktop shell, toggles EN/ID and CRT FX, and opens TemPad standby", async ({
+  test("renders desktop shell, toggles EN/ID and CRT FX inside TemPad, and closes via Escape", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -13,7 +13,6 @@ test.describe("M1 Foundation Shell", () => {
     await expect(page.getByTestId("jakarta-clock")).toContainText("WIB");
     await expect(page.getByTestId("crt-overlay")).toBeVisible();
 
-    // Verify EN default then switch to natural ID and check reload persistence
     await expect(page.locator("#capabilities h2")).toContainText(
       "TECH STACK & GITHUB ACTIVITY",
     );
@@ -27,13 +26,14 @@ test.describe("M1 Foundation Shell", () => {
       "TECH STACK & AKTIVITAS GITHUB",
     );
 
-    // Open TemPad standby modal, toggle CRT FX off, and close via Escape
+    // Open TemPad OS -> Config -> toggle CRT FX off -> Escape closes TemPad
     await page.getByTestId("tempad-trigger").click();
-    await expect(page.getByTestId("tempad-standby-modal")).toBeVisible();
+    await expect(page.getByTestId("tempad-os-modal")).toBeVisible();
+    await page.getByTestId("tempad-nav-config").click();
     await page.getByTestId("crt-toggle").click();
     await expect(page.getByTestId("crt-overlay")).toHaveCount(0);
     await page.keyboard.press("Escape");
-    await expect(page.getByTestId("tempad-standby-modal")).toHaveCount(0);
+    await expect(page.getByTestId("tempad-os-modal")).toHaveCount(0);
 
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,

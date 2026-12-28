@@ -48,11 +48,11 @@ test.describe("M2 Hero, 3D Flip TVA ID Card & CHRONO Companion", () => {
     await page.keyboard.press("Enter");
     await expect(card).toHaveAttribute("data-flipped", "false");
 
-    // Hero Launch AI Lab opens shared TemPad modal
+    // Hero Launch AI Lab opens shared TemPad OS modal
     await page.getByTestId("hero-launch-lab").click();
-    await expect(page.getByTestId("tempad-standby-modal")).toBeVisible();
+    await expect(page.getByTestId("tempad-os-modal")).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.getByTestId("tempad-standby-modal")).toHaveCount(0);
+    await expect(page.getByTestId("tempad-os-modal")).toHaveCount(0);
 
     // CHRONO companion visible -> minimize -> persists across reload
     await expect(page.getByTestId("chrono-companion")).toBeVisible();

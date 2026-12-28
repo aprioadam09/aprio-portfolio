@@ -21,8 +21,7 @@ function formatJakartaTime(date: Date): string {
 export function TopBar() {
   const { locale, crtFx, toggleLocale, toggleCrtFx } =
     usePortfolioPreferences();
-  const { isOpen: tempadOpen, openTemPad, closeTemPad, toggleTemPad } =
-    useTemPad();
+  const { isOpen: tempadOpen, openTemPad, toggleTemPad } = useTemPad();
   const [clock, setClock] = useState("--:--:--");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -37,7 +36,6 @@ export function TopBar() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMobileOpen(false);
-        closeTemPad();
         return;
       }
       const target = event.target as HTMLElement | null;
@@ -57,7 +55,7 @@ export function TopBar() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [tempadOpen, openTemPad, closeTemPad, toggleTemPad]);
+  }, [tempadOpen, openTemPad, toggleTemPad]);
 
   return (
     <>
@@ -177,9 +175,7 @@ export function TopBar() {
                 <Monitor className="h-4 w-4 text-[#EE7D26]" aria-hidden="true" />
                 <span>
                   {pickText(shellCopy.crtLabel, locale)}:{" "}
-                  {crtFx
-                    ? pickText(shellCopy.statusOn, locale)
-                    : pickText(shellCopy.statusOff, locale)}
+                  {crtFx ? "ON" : "OFF"}
                 </span>
               </button>
               <a
@@ -194,71 +190,6 @@ export function TopBar() {
           </div>
         )}
       </header>
-
-      {tempadOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="tempad-standby-title"
-          data-testid="tempad-standby-modal"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#14100C]/80 p-4 backdrop-blur-xs"
-          onClick={closeTemPad}
-        >
-          <div
-            className="w-full max-w-lg rounded-xl border-2 border-[#EE7D26] bg-[#1C1611] p-6 shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-center justify-between gap-4 border-b border-[#3A2D22] pb-3">
-              <h2
-                id="tempad-standby-title"
-                className="font-mono text-sm font-bold tracking-wider text-[#EE7D26]"
-              >
-                {pickText(shellCopy.tempadPlaceholderTitle, locale)}
-              </h2>
-              <button
-                type="button"
-                onClick={closeTemPad}
-                aria-label={pickText(shellCopy.closeConsole, locale)}
-                className="flex h-9 w-9 items-center justify-center rounded-sm border border-[#3A2D22] text-[#F3EAD9] hover:border-[#EE7D26]"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-            <p className="mt-4 text-sm leading-relaxed text-[#F3EAD9]">
-              {pickText(shellCopy.tempadPlaceholderBody, locale)}
-            </p>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#3A2D22] pt-4">
-              <button
-                type="button"
-                onClick={toggleCrtFx}
-                data-testid="crt-toggle"
-                aria-pressed={crtFx}
-                className={cn(
-                  "flex min-h-10 items-center gap-2 rounded-sm border px-3 font-mono text-xs transition-colors",
-                  crtFx
-                    ? "border-[#EE7D26]/60 bg-[#261E17] text-[#F3EAD9]"
-                    : "border-[#3A2D22] bg-[#14100C] text-[#B3A38E] hover:text-[#F3EAD9]",
-                )}
-              >
-                <Monitor className="h-3.5 w-3.5 text-[#EE7D26]" aria-hidden="true" />
-                <span>{pickText(shellCopy.crtLabel, locale)}</span>
-                <span className="font-bold text-[#EE7D26]">
-                  {crtFx
-                    ? pickText(shellCopy.statusOn, locale)
-                    : pickText(shellCopy.statusOff, locale)}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={closeTemPad}
-                className="min-h-10 rounded-sm bg-[#EE7D26] px-4 font-mono text-xs font-bold tracking-wider text-[#14100C] hover:bg-[#F3A01E]"
-              >
-                {pickText(shellCopy.closeConsole, locale)}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

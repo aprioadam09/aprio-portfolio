@@ -1,0 +1,82 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("M4 Project Archive, TemPad OS Core & Dispatch Contact", () => {
+  test("filters archive, opens confidential case study, navigates all 5 TemPad OS apps, runs CLI easter egg, and toggles fullscreen", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    // Filter Project Archive
+    await expect(page.getByTestId("project-card-cacnet-edge")).toBeVisible();
+    await page.getByTestId("archive-filter-enterprise-web").click();
+    await expect(page.getByTestId("project-card-siaga-naru")).toBeVisible();
+    await expect(page.getByTestId("project-card-cacnet-edge")).toHaveCount(0);
+
+    // Open Confidential Case Study Modal
+    await page.getByTestId("case-study-btn-siaga-naru").click();
+    await expect(page.getByTestId("case-study-modal")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("case-study-modal")).toHaveCount(0);
+
+    // Launch TemPad OS directly on SIBI demo from Archive
+    await page.getByTestId("archive-filter-all").click();
+    await page.getByTestId("launch-demo-sibi-detector").click();
+    await expect(page.getByTestId("tempad-os-modal")).toBeVisible();
+    await expect(page.getByTestId("tempad-app-ai-lab")).toContainText("SIBI");
+
+    // Toggle Fullscreen OS mode
+    await page.getByTestId("tempad-fullscreen-toggle").click();
+    await expect(page.getByTestId("tempad-os-modal")).toHaveAttribute(
+      "data-fullscreen",
+      "true",
+    );
+
+    // Test Terminal CLI commands including 616 easter egg
+    await page.getByTestId("tempad-nav-terminal").click();
+    await expect(page.getByTestId("tempad-app-terminal")).toBeVisible();
+    await page.getByTestId("tempad-cli-input").fill("616");
+    await page.getByTestId("tempad-cli-input").press("Enter");
+    await expect(page.getByTestId("tempad-cli-output")).toContainText(
+      "I love you 3000",
+    );
+
+    // Test Files, Dossier, and Config apps
+    await page.getByTestId("tempad-nav-files").click();
+    await expect(page.getByTestId("tempad-app-files")).toBeVisible();
+
+    await page.getByTestId("tempad-nav-dossier").click();
+    await expect(page.getByTestId("tempad-app-dossier")).toBeVisible();
+
+    await page.getByTestId("tempad-nav-config").click();
+    await expect(page.getByTestId("tempad-app-config")).toBeVisible();
+    await page.getByTestId("sfx-toggle").click();
+    await expect(page.getByTestId("sfx-toggle")).toContainText("ON");
+
+    await page.getByTestId("tempad-close-btn").click();
+    await expect(page.getByTestId("tempad-os-modal")).toHaveCount(0);
+
+    // Verify Contact section visible
+    await expect(page.getByTestId("contact-copy-email")).toBeVisible();
+
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(hasOverflow).toBe(false);
+  });
+
+  test("renders M4 cleanly at 360px mobile with zero horizontal overflow", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto("/");
+
+    await expect(page.getByTestId("project-card-cacnet-edge")).toBeVisible();
+    await expect(page.getByTestId("contact-copy-email")).toBeVisible();
+
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(hasOverflow).toBe(false);
+  });
+});

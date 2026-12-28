@@ -25,6 +25,7 @@ import { ChronoCompanion } from "@/components/chrono/ChronoCompanion";
 import { CrtOverlay } from "@/components/layout/CrtOverlay";
 import { ShellFooter } from "@/components/layout/ShellFooter";
 import { TopBar } from "@/components/layout/TopBar";
+import { TemPadShell } from "@/components/tempad/TemPadShell";
 import { PortfolioPreferencesProvider } from "@/context/PortfolioPreferencesContext";
 import { TemPadProvider } from "@/context/TemPadContext";
 import "./globals.css";
@@ -98,6 +99,7 @@ export default function RootLayout({
               <ShellFooter />
             </div>
             <ChronoCompanion />
+            <TemPadShell />
           </TemPadProvider>
         </PortfolioPreferencesProvider>
       </body>

@@ -2,6 +2,7 @@
 
 import { Download, ShieldCheck, X } from "lucide-react";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
+import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 
 interface ModelConfirmModalProps {
   open: boolean;
@@ -21,6 +22,7 @@ export function ModelConfirmModal({
   onCancel,
 }: ModelConfirmModalProps) {
   const { locale } = usePortfolioPreferences();
+  useBodyScrollLock(open);
 
   if (!open) return null;
 

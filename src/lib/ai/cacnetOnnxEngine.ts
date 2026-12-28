@@ -182,7 +182,7 @@ function decodeCropBox(
 }
 
 export async function runCacnetInference(
-  image: HTMLImageElement | HTMLCanvasElement,
+  image: HTMLImageElement | HTMLCanvasElement | HTMLVideoElement,
 ): Promise<CacnetResult> {
   const session = await loadCacnetModel();
   if (!ortModule) throw new Error("ONNX Runtime module unavailable.");

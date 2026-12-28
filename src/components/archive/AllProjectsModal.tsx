@@ -5,6 +5,7 @@ import { ExternalLink, FileText, Lock, Search, Terminal, X } from "lucide-react"
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
 import { pickText } from "@/data/i18n";
 import { archiveCopy, projectArchiveItems } from "@/data/projects";
+import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 import type { ProjectArchiveItem } from "@/types/portfolio";
 
 interface AllProjectsModalProps {
@@ -22,6 +23,8 @@ export function AllProjectsModal({
 }: AllProjectsModalProps) {
   const { locale } = usePortfolioPreferences();
   const [query, setQuery] = useState("");
+
+  useBodyScrollLock(open);
 
   useEffect(() => {
     if (!open) return;

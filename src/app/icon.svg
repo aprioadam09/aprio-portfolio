@@ -1,18 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" width="320" height="140">
-  <title>AAT Concept C — TVA Mono Phosphor Cut</title>
-  <!-- Exact centered 1-color stencil cut version: width=274 (x=23..297), height=100 (y=20..120) -->
-  <g transform="translate(23, 20)" fill="#E8741A">
-    <!-- FIRST A -->
-    <polygon points="19.5,56.5 0,100 28.5,100 34.5,86.7"/>
-    <polygon points="45,0 90,100 45,100 22.5,50"/>
-
-    <!-- SECOND A -->
-    <polygon points="115.5,56.5 96,100 124.5,100 130.5,86.7"/>
-    <polygon points="141,0 186,100 141,100 118.5,50"/>
-
-    <!-- INTERLOCKING T (45 deg right wing, uniform 5px slits) -->
-    <polygon points="150,0 190,0 190,44 169.8,44"/>
-    <rect x="195" y="0" width="30" height="100"/>
-    <polygon points="230,0 274,0 230,44"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>Aprio Adam Triansyah — TVA Mark A</title>
+  <rect x="4" y="4" width="120" height="120" rx="22" fill="#14100C" stroke="#EE7D26" stroke-width="6" />
+  <g transform="translate(19, 14)" fill="#EE7D26">
+    <polygon points="19.5,56.5 0,100 28.5,100 34.5,86.7" />
+    <polygon points="45,0 90,100 45,100 22.5,50" />
   </g>
 </svg>

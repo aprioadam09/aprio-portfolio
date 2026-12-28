@@ -6,6 +6,7 @@ import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
 import { useTemPad, type AiLabDemoId } from "@/context/TemPadContext";
 import { pickText } from "@/data/i18n";
 import { archiveCopy } from "@/data/projects";
+import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 import type { ProjectArchiveItem } from "@/types/portfolio";
 
 interface CaseStudyModalProps {
@@ -23,6 +24,8 @@ function demoIdForProject(project: ProjectArchiveItem): AiLabDemoId | null {
 export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
   const { locale } = usePortfolioPreferences();
   const { openTemPad } = useTemPad();
+
+  useBodyScrollLock(Boolean(project));
 
   useEffect(() => {
     if (!project) return;

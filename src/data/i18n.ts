@@ -61,9 +61,13 @@ export const shellCopy = {
     en: "Close Console",
     id: "Tutup",
   },
+  footerQuote: {
+    en: '"For all time. Always."',
+    id: '"For all time. Always."',
+  },
   footerDisclaimer: {
-    en: "Retro-futuristic terminal UI inspired by 1960s analog systems. Original portfolio by Aprio Adam Triansyah.",
-    id: "Antarmuka terminal retro-futuristik terinspirasi sistem analog 1960-an. Portfolio asli karya Aprio Adam Triansyah.",
+    en: "Inspired by the retro-futuristic TVA aesthetic of Marvel's Loki series. Built by Aprio Adam Triansyah.",
+    id: "Terinspirasi dari estetika retro-futuristik TVA di serial Loki. Dibangun oleh Aprio Adam Triansyah.",
   },
   m1SlotStatus: {
     en: "COMING IN NEXT MILESTONE",

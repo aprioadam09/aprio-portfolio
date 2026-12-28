@@ -7,17 +7,29 @@ test.describe("M5 Live AI Lab Confirmation Gate, RAG Simulator & CHRONO Section 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
-    // Open TemPad AI Lab from Hero
+    // Verify Page Title and Loki Footer Quote
+    await expect(page).toHaveTitle("Aprio Adam Triansyah - Portfolio");
+    await expect(page.locator("footer")).toContainText("For all time. Always.");
+
+    // Open TemPad AI Lab from Hero and verify background scroll-lock is active
     await page.getByTestId("hero-launch-lab").click();
     await expect(page.getByTestId("tempad-app-ai-lab")).toBeVisible();
+    const lockedOverflow = await page.evaluate(() => document.body.style.overflow);
+    expect(lockedOverflow).toBe("hidden");
 
-    // 1. CACNet ONNX download confirmation gate (20.6 MB)
+    // 1. CACNet ONNX Photo & Live Camera download confirmation gate (20.6 MB)
     await expect(page.getByTestId("cacnet-canvas")).toBeVisible();
     await page.getByTestId("cacnet-run-btn").click();
     await expect(page.getByTestId("model-confirm-modal")).toBeVisible();
     await expect(page.getByTestId("model-confirm-modal")).toContainText("20.6 MB");
     await page.getByTestId("model-confirm-cancel").click();
     await expect(page.getByTestId("model-confirm-modal")).toHaveCount(0);
+
+    await page.getByTestId("cacnet-mode-camera").click();
+    await page.getByTestId("cacnet-camera-toggle").click();
+    await expect(page.getByTestId("model-confirm-modal")).toBeVisible();
+    await page.getByTestId("model-confirm-cancel").click();
+    await page.getByTestId("cacnet-mode-photo").click();
 
     // 2. SIBI MediaPipe download confirmation gate (8.1 MB)
     await page.getByTestId("ailab-tab-sibi").click();

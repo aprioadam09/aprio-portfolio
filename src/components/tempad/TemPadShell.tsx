@@ -21,6 +21,7 @@ import { useTemPad, type TemPadAppId } from "@/context/TemPadContext";
 import { pickText } from "@/data/i18n";
 import { tempadCopy } from "@/data/projects";
 import { playTempadSfx } from "@/lib/audio/tempadSynthSfx";
+import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 import { cn } from "@/lib/utils";
 
 function AppIcon({ id }: { id: TemPadAppId }) {
@@ -48,6 +49,8 @@ export function TemPadShell() {
     toggleFullscreen,
     setActiveApp,
   } = useTemPad();
+
+  useBodyScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;

@@ -58,9 +58,15 @@ const blackOpsOne = Black_Ops_One({ weight: "400", subsets: ["latin"], variable:
 const audiowide = Audiowide({ weight: "400", subsets: ["latin"], variable: "--font-audiowide" });
 
 export const metadata: Metadata = {
-  title: "AAT Chronicle Terminal | Aprio Adam Triansyah",
+  title: "Aprio Adam Triansyah - Portfolio",
   description:
-    "AI, Edge Computer Vision, and Full-Stack Systems portfolio of Aprio Adam Triansyah featuring interactive client-side AI demos in TemPad OS.",
+    "AI & Automation Engineer portfolio of Aprio Adam Triansyah featuring Edge Computer Vision (ONNX), SIBI MediaPipe, Local RAG, and enterprise automation.",
+  openGraph: {
+    title: "Aprio Adam Triansyah - Portfolio",
+    description:
+      "AI & Automation Engineer portfolio featuring live in-browser ONNX & MediaPipe AI demos inside TemPad OS.",
+    type: "website",
+  },
 };
 
 const fontVars = [

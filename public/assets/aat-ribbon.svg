@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" width="320" height="140">
+  <title>AAT Concept A — Classic TVA Folded Ribbon</title>
+  <!-- Exact centered TVA-traced AAT: width=274 (x=23..297), height=100 (y=20..120) -->
+  <g transform="translate(23, 20)">
+    <!-- FIRST A -->
+    <polygon fill="#8E320B" points="22.5,50 0,100 31,100 38,84.4"/>
+    <polygon fill="#E8741A" points="45,0 90,100 45,100 22.5,50"/>
+
+    <!-- SECOND A -->
+    <polygon fill="#8E320B" points="118.5,50 96,100 127,100 134,84.4"/>
+    <polygon fill="#E8741A" points="141,0 186,100 141,100 118.5,50"/>
+
+    <!-- INTERLOCKING T (both wings bright TVA orange for crisp T legibility) -->
+    <polygon fill="#E8741A" points="150,0 190,0 190,44 169.8,44"/>
+    <rect fill="#E8741A" x="195" y="0" width="30" height="100"/>
+    <polygon fill="#E8741A" points="230,0 274,0 230,44"/>
+  </g>
+</svg>

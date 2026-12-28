@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180">
+  <title>AAT Concept B — TVA CRT Badge Lockup</title>
+  <!-- Dark CRT Espresso backing -->
+  <rect x="10" y="14" width="300" height="152" rx="22" fill="#1C1510"/>
+  <!-- Outer TVA Amber heavy frame (evenodd cutout) -->
+  <path fill="#E8741A" fill-rule="evenodd" d="
+    M 32 14 H 288 A 22 22 0 0 1 310 36 V 144 A 22 22 0 0 1 288 166 H 32 A 22 22 0 0 1 10 144 V 36 A 22 22 0 0 1 32 14 Z
+    M 34 25 A 11 11 0 0 0 23 36 V 144 A 11 11 0 0 0 34 155 H 286 A 11 11 0 0 0 297 144 V 36 A 11 11 0 0 0 286 25 Z
+  "/>
+  <!-- Exact centered TVA AAT inside frame: 274 * 0.90 = 246.6 -> (320-246.6)/2 = 36.7 -->
+  <g transform="translate(36.7, 45) scale(0.90)">
+    <!-- FIRST A -->
+    <polygon fill="#94350C" points="22.5,50 0,100 31,100 38,84.4"/>
+    <polygon fill="#F08222" points="45,0 90,100 45,100 22.5,50"/>
+    <!-- SECOND A -->
+    <polygon fill="#94350C" points="118.5,50 96,100 127,100 134,84.4"/>
+    <polygon fill="#F08222" points="141,0 186,100 141,100 118.5,50"/>
+    <!-- INTERLOCKING T -->
+    <polygon fill="#F08222" points="150,0 190,0 190,44 169.8,44"/>
+    <rect fill="#F08222" x="195" y="0" width="30" height="100"/>
+    <polygon fill="#F08222" points="230,0 274,0 230,44"/>
+  </g>
+</svg>

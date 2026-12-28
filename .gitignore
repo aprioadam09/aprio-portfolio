@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js build output
+.next/
+out/
+build/
+dist/
+
+# Local execution plans and walkthroughs (never commit)
+docs/
+
+# Environment variables (keep .env.example tracked)
+.env
+.env.local
+.env.*.local
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+
+# Debug & OS files
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+
+# Local agent / editor caches
+.codegraph/
+.vscode/
+.idea/

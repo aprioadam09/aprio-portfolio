@@ -53,15 +53,15 @@ export function GithubHeatmap() {
   return (
     <div
       data-testid="github-heatmap"
-      className="rounded-sm border border-[#3A2D22] bg-[#1C1611] p-5"
+      className="rounded-sm border border-[#3A2D22] bg-[#1C1611] p-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#3A2D22] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3A2D22] pb-2.5">
         <div className="flex items-center gap-2">
           <GitCommitHorizontal
             className="h-4 w-4 text-[#EE7D26]"
             aria-hidden="true"
           />
-          <h3 className="font-mono text-xs font-bold tracking-[0.16em] text-[#EE7D26]">
+          <h3 className="font-mono text-[11px] font-bold tracking-[0.16em] text-[#EE7D26]">
             {pickText(capabilitiesCopy.heatmapTitle, locale)}
           </h3>
         </div>
@@ -98,18 +98,18 @@ export function GithubHeatmap() {
       </div>
 
       {loading ? (
-        <div className="py-10 text-center font-mono text-xs text-[#B3A38E]">
+        <div className="py-6 text-center font-mono text-xs text-[#B3A38E]">
           {pickText(capabilitiesCopy.loadingHeatmap, locale)}
         </div>
       ) : !data ? (
-        <div className="py-8 text-center font-mono text-xs text-[#B3A38E]">
-          Unable to load commit telemetry. Visit GitHub directly via the profile link above.
+        <div className="py-6 text-center font-mono text-xs text-[#B3A38E]">
+          Failed to load GitHub activity. Open the profile link above to view directly.
         </div>
       ) : (
-        <div className="mt-4">
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <div className="mt-3">
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
             <p className="font-mono text-xs text-[#F3EAD9] tabular-nums">
-              <span className="text-base font-bold text-[#EE7D26]">
+              <span className="text-sm font-bold text-[#EE7D26]">
                 {data.totalContributions.toLocaleString()}
               </span>{" "}
               <span className="text-[#B3A38E]">
@@ -126,7 +126,7 @@ export function GithubHeatmap() {
             </p>
           </div>
 
-          <div className="overflow-x-auto pb-2">
+          <div className="overflow-x-auto pb-1">
             <div className="inline-flex gap-[3px]">
               {data.weeks.map((week, wIdx) => (
                 <div key={wIdx} className="flex flex-col gap-[3px]">
@@ -147,7 +147,7 @@ export function GithubHeatmap() {
             </div>
           </div>
 
-          <div className="mt-2 flex items-center justify-end gap-1.5 font-mono text-[10px] text-[#B3A38E]">
+          <div className="mt-1.5 flex items-center justify-end gap-1.5 font-mono text-[10px] text-[#B3A38E]">
             <span>{pickText(capabilitiesCopy.less, locale)}</span>
             {([0, 1, 2, 3, 4] as const).map((lvl) => (
               <span

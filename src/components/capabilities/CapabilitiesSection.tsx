@@ -12,10 +12,10 @@ export function CapabilitiesSection() {
   return (
     <section
       id="capabilities"
-      className="scroll-mt-20 border-b border-[#3A2D22] bg-[#14100C]"
+      className="flex min-h-[calc(100dvh-4rem)] scroll-mt-16 flex-col justify-center border-b border-[#3A2D22] bg-[#14100C]"
     >
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="mb-8 flex items-center gap-3 border-b border-[#3A2D22] pb-4">
+      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+        <div className="mb-5 flex items-center gap-3 border-b border-[#3A2D22] pb-3">
           <span className="bg-[#EE7D26] px-2 py-0.5 font-mono text-xs font-bold tracking-wider text-[#14100C]">
             {capabilitiesCopy.sectionCode}
           </span>
@@ -24,7 +24,7 @@ export function CapabilitiesSection() {
           </h2>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4">
           <SkillsMatrix />
           <GithubHeatmap />
         </div>

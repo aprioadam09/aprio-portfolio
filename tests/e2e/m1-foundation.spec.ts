@@ -13,18 +13,18 @@ test.describe("M1 Foundation Shell", () => {
     await expect(page.getByTestId("jakarta-clock")).toContainText("WIB");
     await expect(page.getByTestId("crt-overlay")).toBeVisible();
 
-    // Verify EN default then switch to ID and check reload persistence
+    // Verify EN default then switch to natural ID and check reload persistence
     await expect(page.locator("#capabilities h2")).toContainText(
-      "SYSTEM CAPABILITIES & COMMIT LOG",
+      "TECH STACK & GITHUB ACTIVITY",
     );
     await page.getByTestId("locale-toggle").click();
     await expect(page.locator("#capabilities h2")).toContainText(
-      "KAPABILITAS SISTEM & LOG COMMIT",
+      "TECH STACK & AKTIVITAS GITHUB",
     );
 
     await page.reload();
     await expect(page.locator("#capabilities h2")).toContainText(
-      "KAPABILITAS SISTEM & LOG COMMIT",
+      "TECH STACK & AKTIVITAS GITHUB",
     );
 
     // Open TemPad standby modal, toggle CRT FX off, and close via Escape
@@ -35,7 +35,6 @@ test.describe("M1 Foundation Shell", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("tempad-standby-modal")).toHaveCount(0);
 
-    // Zero horizontal overflow check
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );

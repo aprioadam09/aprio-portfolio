@@ -73,11 +73,11 @@ export const LOKI_COLOR_POOL = [
 export const heroCopy = {
   eyebrow: {
     en: "APRIO ADAM TRIANSYAH // CASE FILE",
-    id: "APRIO ADAM TRIANSYAH // BERKAS KASUS",
+    id: "APRIO ADAM TRIANSYAH // PORTFOLIO",
   },
   greetingPrefix: {
     en: "VARIANT DESIGNATION",
-    id: "IDENTITAS VARIAN",
+    id: "HALO, SAYA",
   },
   roleHeadline: {
     en: "AI & AUTOMATION ENGINEER",
@@ -85,7 +85,7 @@ export const heroCopy = {
   },
   summary: {
     en: "Artificial Intelligence and Robotics graduate building edge computer vision models, local RAG pipelines, and enterprise automation systems that run reliably in production.",
-    id: "Lulusan Artificial Intelligence & Robotics yang membangun model edge computer vision, pipeline local RAG, dan sistem otomasi enterprise yang andal di produksi.",
+    id: "Lulusan Artificial Intelligence & Robotics yang membangun model edge computer vision, pipeline local RAG, dan sistem otomasi enterprise siap produksi.",
   },
   ctaLab: {
     en: "Launch AI Lab",
@@ -93,27 +93,27 @@ export const heroCopy = {
   },
   ctaCv: {
     en: "Download CV",
-    id: "Unduh CV",
+    id: "Download CV",
   },
   scrambleHint: {
     en: "Hover or click to re-scramble",
-    id: "Arahkan atau klik untuk acak ulang",
+    id: "Arahkan atau klik untuk acak font",
   },
   stats: [
     {
       value: "10+",
       unit: "PROJECTS",
-      label: { en: "AI, CV & WEB SYSTEMS", id: "SISTEM AI, CV & WEB" },
+      label: { en: "AI, CV & WEB SYSTEMS", id: "PROJECT AI, CV & WEB" },
     },
     {
       value: "4",
       unit: "ROLES",
-      label: { en: "INDUSTRY INTERNSHIPS", id: "PENGALAMAN MAGANG" },
+      label: { en: "INDUSTRY INTERNSHIPS", id: "MAGANG INDUSTRI" },
     },
     {
       value: "1.5+",
       unit: "YRS",
-      label: { en: "HANDS-ON AI & RPA", id: "PENGALAMAN AI & RPA" },
+      label: { en: "HANDS-ON AI & RPA", id: "TAHUN PENGALAMAN AI" },
     },
   ],
 } as const;
@@ -125,11 +125,11 @@ export const idCardCopy = {
   },
   flipBackButton: {
     en: "Return to Front",
-    id: "Kembali ke Depan",
+    id: "Balik ke Depan",
   },
   backHeader: {
     en: "DIRECT DISPATCH // CONTACT",
-    id: "KONTAK LANGSUNG // DISPATCH",
+    id: "KONTAK LANGSUNG",
   },
   copyEmail: {
     en: "Copy Email",
@@ -149,30 +149,30 @@ export const idCardCopy = {
   },
   qrCaption: {
     en: "SCAN LINKEDIN",
-    id: "PINDAI LINKEDIN",
+    id: "SCAN LINKEDIN",
   },
 } as const;
 
 export const chronoSectionTips: Record<string, LocalizedText> = {
   dossier: {
-    en: "Welcome, Variant. Click the ID card to inspect direct contact details, or launch TemPad.",
-    id: "Selamat datang, Varian. Klik kartu ID untuk melihat kontak langsung, atau buka TemPad.",
+    en: "Hey! Click the ID card for quick contact links, or open TemPad anytime.",
+    id: "Halo! Klik kartu ID untuk lihat kontak langsung, atau buka TemPad kapan saja.",
   },
   capabilities: {
-    en: "Every tool badge maps to shipped production work across Edge CV, LLM pipelines, and Web.",
-    id: "Setiap lencana teknologi terhubung ke proyek nyata di Edge CV, pipeline LLM, dan Web.",
+    en: "Every badge here comes from real projects across Edge CV, RAG, and enterprise automation.",
+    id: "Semua tools di sini benar-benar dipakai di project Edge CV, RAG, dan otomasi enterprise.",
   },
   timeline: {
-    en: "Tracking the Sacred Timeline across Infomedia, Quipper, Formulatrix, and Prasetiya Mulya.",
-    id: "Menelusuri Sacred Timeline dari Infomedia, Quipper, Formulatrix, hingga Prasetiya Mulya.",
+    en: "Click any glowing node on the Sacred Timeline to inspect each milestone.",
+    id: "Klik titik mana saja di Sacred Timeline untuk melihat detail setiap pengalaman.",
   },
   archives: {
-    en: "All AI Lab demos run 100% locally in your browser. Zero image or camera data leaves your device.",
-    id: "Semua demo AI Lab berjalan 100% lokal di browser. Tidak ada data gambar atau kamera yang dikirim ke server.",
+    en: "All AI Lab demos run 100% in your browser. Zero image or camera data leaves your device.",
+    id: "Semua demo AI Lab jalan 100% di browser. Foto dan kamera tidak dikirim ke server.",
   },
   contact: {
-    en: "Ready to collaborate? Copy the email or jump straight to LinkedIn from here.",
-    id: "Siap berkolaborasi? Salin email atau langsung menuju LinkedIn dari sini.",
+    en: "Want to collaborate? Copy the email or jump straight to LinkedIn.",
+    id: "Tertarik kolaborasi? Langsung salin email atau buka LinkedIn dari sini.",
   },
 };
 
@@ -184,11 +184,11 @@ export const chronoCopy = {
   },
   minimizeLabel: {
     en: "Minimize CHRONO assistant",
-    id: "Sembunyikan asisten CHRONO",
+    id: "Tutup balon CHRONO",
   },
   expandLabel: {
     en: "Open CHRONO assistant",
-    id: "Buka asisten CHRONO",
+    id: "Buka balon CHRONO",
   },
   openTempad: {
     en: "Open TemPad",
@@ -196,6 +196,6 @@ export const chronoCopy = {
   },
   downloadCv: {
     en: "Download CV",
-    id: "Unduh CV",
+    id: "Download CV",
   },
 } as const;

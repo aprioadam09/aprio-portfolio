@@ -14,6 +14,7 @@ All 6 foundation documents live at the repository root. Read the relevant file b
 ## 2. Mandatory Skills & Tools
 
 - **Antislop (Auto-DURING):** Always apply `antislop`, `antislop-ui`, `antislop-copywriting`, `antislop-human`, and `antislop-code` automatically during planning and implementation. Do not ask the user at session start.
+- **UX Copywriting & Natural Localization (`ux-copywriting`):** Always apply `ux-copywriting` when writing or translating UI copy (`EN` / `ID`), buttons, errors, modals, and empty states. Never do blind word-for-word English-to-Indonesian translation. Transcreate Indonesian copy into natural, everyday Indonesian that real users speak (keeping common tech terms like `Dashboard`, `Portfolio`, `Demo`, `Download`, `Filter`, `Terminal` when natural).
 - **Modern Web Guidance:** Run `modern-web-guidance` before implementing non-trivial HTML/CSS/browser API features (modals, 3D tilt, WebGL/WASM, forms, accessibility).
 - **CodeGraph:** Use `codegraph_explore` before broad codebase exploration or refactoring to trace symbols, callers, and impact.
 - **Playwright E2E:** Run Playwright E2E checks on critical user flows before declaring a milestone complete.
@@ -45,7 +46,7 @@ All 6 foundation documents live at the repository root. Read the relevant file b
 - Maintain local Git commits from initial setup onward, even before a remote repository exists.
 - Iterate safely with local checkpoint commits, then consolidate into **1 clean atomic commit per completed milestone** before pushing.
 - Never `--amend` or `rebase` commits already pushed to a shared branch (`main`).
-- Use **English Conventional Commits** (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`).
+- Use **English Conventional Commits** (`feat(scope): ...`, `fix(scope): ...`, `refactor:`, `docs:`, `test:`, `chore:`) with a **mandatory structured bullet-point body** detailing each changed feature, section, or module (grouped under `UI:` and `Logic & Data:` when both change, or `Frontend:` and `Backend:` if API routes change). See `RULES.md` Section 6 for the exact format.
 - When a remote exists, run `git pull --rebase` before planning, upon `"proceed"`, and before committing.
 - **Never run `git push`** unless the user explicitly commands it.
 

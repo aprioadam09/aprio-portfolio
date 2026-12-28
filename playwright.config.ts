@@ -8,7 +8,7 @@ export default defineConfig({
   workers: 1,
   reporter: "list",
   use: {
-    baseURL: "http://localhost:3002",
+    baseURL: "http://localhost:3005",
     trace: "on-first-retry",
   },
   projects: [
@@ -17,12 +17,13 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], channel: "chrome" },
     },
   ],
-  webServer: process.env.PLAYWRIGHT_NO_SERVER
-    ? undefined
-    : {
-        command: "npm.cmd run dev",
-        url: "http://localhost:3002",
-        reuseExistingServer: !process.env.CI,
-        timeout: 120000,
-      },
+  webServer: {
+    command: "npx.cmd next start -p 3005",
+    url: "http://localhost:3005",
+    reuseExistingServer: false,
+    timeout: 60000,
+    env: {
+      NEXT_DIST_DIR: ".next-qa",
+    },
+  },
 });

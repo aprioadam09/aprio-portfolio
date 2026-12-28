@@ -3,11 +3,15 @@ import type { LocalizedText, SkillGroup } from "@/types/portfolio";
 export const capabilitiesCopy = {
   sectionCode: "SEC-02",
   sectionTitle: {
-    en: "SYSTEM CAPABILITIES & COMMIT LOG",
-    id: "KAPABILITAS SISTEM & LOG COMMIT",
+    en: "TECH STACK & GITHUB ACTIVITY",
+    id: "TECH STACK & AKTIVITAS GITHUB",
+  },
+  allTab: {
+    en: "ALL",
+    id: "SEMUA",
   },
   softSkillsTitle: {
-    en: "OPERATIONAL TRAITS",
+    en: "SOFT SKILLS",
     id: "SOFT SKILLS",
   },
   languagesTitle: {
@@ -15,28 +19,28 @@ export const capabilitiesCopy = {
     id: "BAHASA",
   },
   heatmapTitle: {
-    en: "TEMPORAL COMMIT LOG // GITHUB",
-    id: "LOG COMMIT TEMPORAL // GITHUB",
+    en: "GITHUB ACTIVITY // COMMIT LOG",
+    id: "AKTIVITAS GITHUB // LOG COMMIT",
   },
   contributionsLabel: {
     en: "contributions in the last year",
-    id: "kontribusi dalam setahun terakhir",
+    id: "kontribusi setahun terakhir",
   },
   liveBadge: {
     en: "LIVE SYNC",
-    id: "SINKRON LIVE",
+    id: "LIVE SYNC",
   },
   fallbackBadge: {
     en: "CACHED SNAPSHOT",
     id: "SNAPSHOT LOKAL",
   },
   loadingHeatmap: {
-    en: "Reading commit telemetry...",
-    id: "Membaca telemetri commit...",
+    en: "Loading GitHub activity...",
+    id: "Memuat aktivitas GitHub...",
   },
   hoverHint: {
-    en: "Select or hover a cell to inspect date",
-    id: "Pilih atau arahkan kursor ke sel untuk detail tanggal",
+    en: "Hover or tap a cell to inspect date",
+    id: "Arahkan atau klik kotak untuk lihat tanggal",
   },
   less: { en: "Less", id: "Sedikit" },
   more: { en: "More", id: "Banyak" },
@@ -46,8 +50,8 @@ export const skillGroups: SkillGroup[] = [
   {
     groupId: "ai-cv",
     label: {
-      en: "AI & EDGE COMPUTER VISION",
-      id: "AI & EDGE COMPUTER VISION",
+      en: "AI & EDGE CV",
+      id: "AI & EDGE CV",
     },
     items: [
       { name: "Python", iconKey: "python" },
@@ -62,8 +66,8 @@ export const skillGroups: SkillGroup[] = [
   {
     groupId: "llm-data",
     label: {
-      en: "LLM, RAG & DATA",
-      id: "LLM, RAG & DATA",
+      en: "LLM & DATA",
+      id: "LLM & DATA",
     },
     items: [
       { name: "Ollama", iconKey: "ollama" },
@@ -77,7 +81,7 @@ export const skillGroups: SkillGroup[] = [
   {
     groupId: "web-auto",
     label: {
-      en: "WEB & AUTOMATION",
+      en: "WEB & AUTO",
       id: "WEB & OTOMASI",
     },
     items: [
@@ -108,8 +112,8 @@ export const skillGroups: SkillGroup[] = [
   {
     groupId: "creative",
     label: {
-      en: "CREATIVE & MEDIA",
-      id: "KREATIF & MEDIA",
+      en: "CREATIVE",
+      id: "KREATIF",
     },
     items: [
       { name: "Remotion", iconKey: "remotion" },
@@ -121,20 +125,20 @@ export const skillGroups: SkillGroup[] = [
 ];
 
 export const softSkills: LocalizedText[] = [
-  { en: "Analytical Thinking", id: "Berpikir Analitis" },
-  { en: "Problem Solving", id: "Pemecahan Masalah" },
-  { en: "Leadership", id: "Kepemimpinan" },
-  { en: "Cross-Team Collaboration", id: "Kolaborasi Lintas Tim" },
-  { en: "Adaptability", id: "Adaptabilitas" },
+  { en: "Analytical Thinking", id: "Analytical Thinking" },
+  { en: "Problem Solving", id: "Problem Solving" },
+  { en: "Leadership", id: "Leadership" },
+  { en: "Cross-Team Collaboration", id: "Kolaborasi Tim" },
+  { en: "Adaptability", id: "Adaptif" },
 ];
 
 export const languageSkills: { name: LocalizedText; level: LocalizedText }[] = [
   {
-    name: { en: "Indonesian", id: "Bahasa Indonesia" },
-    level: { en: "Native", id: "Penutur Asli" },
+    name: { en: "Indonesian", id: "Indonesia" },
+    level: { en: "Native", id: "Native" },
   },
   {
-    name: { en: "English", id: "Bahasa Inggris" },
+    name: { en: "English", id: "Inggris" },
     level: { en: "Intermediate", id: "Menengah" },
   },
 ];

@@ -5,17 +5,17 @@ export function pickText(text: LocalizedText, locale: Locale): string {
 }
 
 export const navItems: { id: string; code: string; label: LocalizedText }[] = [
-  { id: "dossier", code: "01", label: { en: "DOSSIER", id: "DOSSIER" } },
-  { id: "capabilities", code: "02", label: { en: "STACK", id: "KEAHLIAN" } },
-  { id: "timeline", code: "03", label: { en: "TIMELINE", id: "LINIMASA" } },
-  { id: "archives", code: "04", label: { en: "ARCHIVES", id: "ARSIP" } },
+  { id: "dossier", code: "01", label: { en: "DOSSIER", id: "PROFIL" } },
+  { id: "capabilities", code: "02", label: { en: "STACK", id: "TECH STACK" } },
+  { id: "timeline", code: "03", label: { en: "TIMELINE", id: "TIMELINE" } },
+  { id: "archives", code: "04", label: { en: "ARCHIVES", id: "PROJECT" } },
   { id: "contact", code: "05", label: { en: "CONTACT", id: "KONTAK" } },
 ];
 
 export const shellCopy = {
   brandTitle: {
-    en: "AAT CHRONICLE TERMINAL",
-    id: "TERMINAL KRONIK AAT",
+    en: "AAT Chronicle Terminal",
+    id: "AAT Chronicle Terminal",
   },
   tempadButton: {
     en: "TEMPAD",
@@ -23,19 +23,19 @@ export const shellCopy = {
   },
   downloadCv: {
     en: "Download CV",
-    id: "Unduh CV",
+    id: "Download CV",
   },
   crtLabel: {
     en: "CRT FX",
-    id: "EFEK CRT",
+    id: "Efek CRT",
   },
   statusOn: {
     en: "ON",
-    id: "AKTIF",
+    id: "ON",
   },
   statusOff: {
     en: "OFF",
-    id: "MATI",
+    id: "OFF",
   },
   menuOpenLabel: {
     en: "Open navigation menu",
@@ -50,34 +50,34 @@ export const shellCopy = {
     id: "Langsung ke konten utama",
   },
   tempadPlaceholderTitle: {
-    en: "TEMPAD OS CONSOLE // STANDBY",
-    id: "KONSOL TEMPAD OS // SIAGA",
+    en: "TEMPAD OS // STANDBY",
+    id: "TEMPAD OS // SIAGA",
   },
   tempadPlaceholderBody: {
-    en: "TemPad OS core modules (AI Lab, Terminal CLI, Archive Explorer, Dossier, and System Audio) activate in Milestones M4 and M5.",
-    id: "Modul inti TemPad OS (AI Lab, Terminal CLI, Penjelajah Arsip, Dossier, dan Audio Sistem) akan aktif pada Milestone M4 dan M5.",
+    en: "TemPad OS modules (AI Lab, Terminal CLI, Project Explorer, CV Preview, and Audio Config) launch in Milestones M4 and M5.",
+    id: "Modul TemPad OS (AI Lab, Terminal CLI, Daftar Project, Preview CV, dan Pengaturan Audio) akan aktif di Milestone M4 dan M5.",
   },
   closeConsole: {
     en: "Close Console",
-    id: "Tutup Konsol",
+    id: "Tutup",
   },
   footerDisclaimer: {
     en: "Retro-futuristic terminal UI inspired by 1960s analog systems. Original portfolio by Aprio Adam Triansyah.",
-    id: "Antarmuka terminal retro-futuristik terinspirasi sistem analog 1960-an. Portfolio orisinal karya Aprio Adam Triansyah.",
+    id: "Antarmuka terminal retro-futuristik terinspirasi sistem analog 1960-an. Portfolio asli karya Aprio Adam Triansyah.",
   },
   m1SlotStatus: {
-    en: "MODULE READY FOR NEXT MILESTONE",
-    id: "MODUL SIAP UNTUK MILESTONE BERIKUTNYA",
+    en: "COMING IN NEXT MILESTONE",
+    id: "HADIR DI MILESTONE BERIKUTNYA",
   },
   sections: {
     dossier: {
       code: "SEC-01",
-      title: { en: "VARIANT DOSSIER", id: "DOSSIER VARIAN" },
+      title: { en: "VARIANT DOSSIER", id: "PROFIL SINGKAT" },
       milestone: "M2",
     },
     capabilities: {
       code: "SEC-02",
-      title: { en: "SYSTEM CAPABILITIES & COMMIT LOG", id: "KAPABILITAS SISTEM & LOG COMMIT" },
+      title: { en: "TECH STACK & GITHUB ACTIVITY", id: "TECH STACK & AKTIVITAS GITHUB" },
       milestone: "M3",
     },
     timeline: {
@@ -87,12 +87,12 @@ export const shellCopy = {
     },
     archives: {
       code: "SEC-04",
-      title: { en: "TEMPAD ARCHIVE & AI LAB", id: "ARSIP TEMPAD & AI LAB" },
+      title: { en: "TEMPAD ARCHIVE & AI LAB", id: "ARSIP PROJECT & AI LAB" },
       milestone: "M4 / M5",
     },
     contact: {
       code: "SEC-05",
-      title: { en: "DISPATCH TERMINAL", id: "TERMINAL KONTAK" },
+      title: { en: "DISPATCH TERMINAL", id: "KONTAK" },
       milestone: "M4",
     },
   },

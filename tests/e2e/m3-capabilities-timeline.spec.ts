@@ -1,47 +1,41 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("M3 Skills Matrix, GitHub Heatmap & Sacred Timeline", () => {
-  test("renders 5 monochrome skill groups, live/cached GitHub heatmap, and interactive Sacred Timeline filters", async ({
+test.describe("M3 One-Screen Capabilities & Loki CRT Sacred Timeline", () => {
+  test("renders tabbed tech stack, GitHub heatmap, and interactive Loki CRT Sacred Timeline monitor", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
-    // Verify all 5 skill groups
-    for (const gid of [
-      "ai-cv",
-      "llm-data",
-      "web-auto",
-      "embedded-iot",
-      "creative",
-    ]) {
-      await expect(page.getByTestId(`skill-group-${gid}`)).toBeVisible();
-    }
+    // Verify tabbed Tech Stack console
+    await expect(page.getByTestId("skill-tab-all")).toBeVisible();
+    await page.getByTestId("skill-tab-ai-cv").click();
+    await expect(page.getByTestId("skills-chip-grid")).toContainText("PyTorch");
+    await expect(page.getByTestId("skills-chip-grid")).not.toContainText("Remotion");
+    await page.getByTestId("skill-tab-all").click();
 
-    // Verify GitHub API & heatmap loaded
+    // Verify GitHub heatmap loaded
     await expect(page.getByTestId("github-heatmap")).toBeVisible();
     await expect(page.getByTestId("github-sync-badge")).toBeVisible({
       timeout: 10000,
     });
 
-    // Verify Sacred Timeline nodes & branch filters
-    await expect(page.getByTestId("timeline-node-infomedia-intern")).toBeVisible();
-    await expect(page.getByTestId("timeline-node-prasmul-edu")).toBeVisible();
-    await expect(page.getByTestId("timeline-node-iais-award")).toBeVisible();
+    // Verify Loki CRT Sacred Timeline monitor & node inspector interaction
+    await expect(page.getByTestId("timeline-inspector-org")).toContainText(
+      "PT Infomedia Nusantara",
+    );
+    await page.getByTestId("timeline-node-prasmul-edu").click();
+    await expect(page.getByTestId("timeline-inspector-org")).toContainText(
+      "Universitas Prasetiya Mulya",
+    );
 
-    await page.getByTestId("timeline-filter-work").click();
-    await expect(page.getByTestId("timeline-node-infomedia-intern")).toBeVisible();
-    await expect(page.getByTestId("timeline-node-prasmul-edu")).toHaveCount(0);
-
-    await page.getByTestId("timeline-filter-education").click();
-    await expect(page.getByTestId("timeline-node-prasmul-edu")).toBeVisible();
-    await expect(page.getByTestId("timeline-node-infomedia-intern")).toHaveCount(0);
-
+    // Verify branch filter updates active inspector node
     await page.getByTestId("timeline-filter-awards-org").click();
-    await expect(page.getByTestId("timeline-node-iais-award")).toBeVisible();
+    await expect(page.getByTestId("timeline-inspector-org")).toContainText(
+      "IAIS",
+    );
 
     await page.getByTestId("timeline-filter-all").click();
-    await expect(page.getByTestId("timeline-node-infomedia-intern")).toBeVisible();
 
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
@@ -56,7 +50,7 @@ test.describe("M3 Skills Matrix, GitHub Heatmap & Sacred Timeline", () => {
     await page.goto("/");
 
     await expect(page.getByTestId("github-heatmap")).toBeVisible();
-    await expect(page.getByTestId("timeline-node-infomedia-intern")).toBeVisible();
+    await expect(page.getByTestId("timeline-inspector")).toBeVisible();
 
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,

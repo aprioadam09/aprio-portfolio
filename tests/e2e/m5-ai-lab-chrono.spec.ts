@@ -1,0 +1,64 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("M5 Live AI Lab Confirmation Gate, RAG Simulator & CHRONO Section Sync", () => {
+  test("enforces ModelConfirmModal before downloading CACNet/SIBI, runs Local RAG simulator, and syncs CHRONO tips across pinned sections", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    // Open TemPad AI Lab from Hero
+    await page.getByTestId("hero-launch-lab").click();
+    await expect(page.getByTestId("tempad-app-ai-lab")).toBeVisible();
+
+    // 1. CACNet ONNX download confirmation gate (20.6 MB)
+    await expect(page.getByTestId("cacnet-canvas")).toBeVisible();
+    await page.getByTestId("cacnet-run-btn").click();
+    await expect(page.getByTestId("model-confirm-modal")).toBeVisible();
+    await expect(page.getByTestId("model-confirm-modal")).toContainText("20.6 MB");
+    await page.getByTestId("model-confirm-cancel").click();
+    await expect(page.getByTestId("model-confirm-modal")).toHaveCount(0);
+
+    // 2. SIBI MediaPipe download confirmation gate (8.1 MB)
+    await page.getByTestId("ailab-tab-sibi").click();
+    await page.getByTestId("sibi-start-btn").click();
+    await expect(page.getByTestId("model-confirm-modal")).toBeVisible();
+    await expect(page.getByTestId("model-confirm-modal")).toContainText("8.1 MB");
+    await page.getByTestId("model-confirm-cancel").click();
+    await expect(page.getByTestId("model-confirm-modal")).toHaveCount(0);
+
+    // 3. Instant 0 MB Local RAG Pipeline Simulator
+    await page.getByTestId("ailab-tab-rag").click();
+    await page.getByTestId("rag-query-input").fill("CACNet MobileNetV2 edge");
+    await page.getByTestId("rag-run-btn").click();
+    await expect(page.getByTestId("rag-answer-output")).toContainText("MobileNetV2");
+
+    await page.getByTestId("tempad-close-btn").click();
+
+    // 4. Verify CHRONO section tips sync accurately even on tall pinned sections
+    await expect(page.getByTestId("chrono-tip")).toContainText("vinyl");
+    await page.locator("#timeline").scrollIntoViewIfNeeded();
+    await expect(page.getByTestId("chrono-tip")).toContainText("Sacred Timeline");
+
+    await page.locator("#contact").scrollIntoViewIfNeeded();
+    await expect(page.getByTestId("chrono-tip")).toContainText("collaborate");
+  });
+
+  test("renders M5 AI Lab cleanly at 360px mobile with zero horizontal overflow", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto("/");
+
+    await page.getByTestId("hero-launch-lab").click();
+    await expect(page.getByTestId("cacnet-run-btn")).toBeVisible();
+    await page.getByTestId("ailab-tab-rag").click();
+    await expect(page.getByTestId("rag-answer-output")).toBeVisible();
+    await page.getByTestId("tempad-close-btn").click();
+
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(hasOverflow).toBe(false);
+  });
+});

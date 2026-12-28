@@ -156,24 +156,24 @@ export const idCardCopy = {
 
 export const chronoSectionTips: Record<string, LocalizedText> = {
   dossier: {
-    en: "Hey! Click the ID card for quick contact links, or open TemPad anytime.",
-    id: "Halo! Klik kartu ID untuk lihat kontak langsung, atau buka TemPad kapan saja.",
+    en: "Hey! Flip the ID card for quick links, spin the vinyl for TVA music, or click View CV.",
+    id: "Halo! Balik kartu ID untuk kontak cepat, klik piringan hitam untuk musik TVA, atau buka Lihat CV.",
   },
   capabilities: {
-    en: "Every badge here comes from real projects across Edge CV, RAG, and enterprise automation.",
-    id: "Semua tools di sini benar-benar dipakai di project Edge CV, RAG, dan otomasi enterprise.",
+    en: "Hover any tech track to pause, or hit Grid View for a compact 1-row scan alongside live GitHub commits.",
+    id: "Hover baris tech stack untuk pause, atau klik Mode Grid biar rapi sejajar dengan grafik GitHub.",
   },
   timeline: {
-    en: "Click any glowing node on the Sacred Timeline to inspect each milestone.",
-    id: "Klik titik mana saja di Sacred Timeline untuk melihat detail setiap pengalaman.",
+    en: "Scroll glides through Education & Work on the Sacred Timeline. Click any green branch for Org & Awards!",
+    id: "Scroll untuk menyusuri Pendidikan & Kerja di Sacred Timeline. Klik cabang hijau untuk Org & Prestasi!",
   },
   archives: {
-    en: "All AI Lab demos run 100% in your browser. Zero image or camera data leaves your device.",
-    id: "Semua demo AI Lab jalan 100% di browser. Foto dan kamera tidak dikirim ke server.",
+    en: "Scroll sideways through 11 projects or hit Launch Live Demo to run ONNX & MediaPipe AI right in your browser.",
+    id: "Scroll menyamping lewat 11 project, atau klik Coba Live Demo untuk jalankan AI langsung di browser!",
   },
   contact: {
-    en: "Want to collaborate? Copy the email or jump straight to LinkedIn.",
-    id: "Tertarik kolaborasi? Langsung salin email atau buka LinkedIn dari sini.",
+    en: "Ready to collaborate? Copy the email, preview the CV & certificates in TemPad, or connect on LinkedIn.",
+    id: "Siap kolaborasi? Salin email, intip CV & sertifikat di TemPad, atau langsung terhubung di LinkedIn.",
   },
 };
 

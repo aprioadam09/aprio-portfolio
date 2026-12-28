@@ -22,25 +22,49 @@ export function ChronoCompanion() {
   const [activeSection, setActiveSection] = useState("dossier");
 
   useEffect(() => {
-    const elements = OBSERVED_IDS.map((id) => document.getElementById(id)).filter(
-      (el): el is HTMLElement => el !== null,
-    );
-    if (elements.length === 0) return;
+    let rafId: number | null = null;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveSection(visible[0].target.id);
+    const syncActiveSection = () => {
+      rafId = null;
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 48;
+      if (atBottom) {
+        setActiveSection("contact");
+        return;
+      }
+
+      const focusY = window.innerHeight * 0.42;
+      let matched = OBSERVED_IDS[0];
+
+      for (const id of OBSERVED_IDS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= focusY && rect.bottom >= focusY) {
+          matched = id;
+          break;
         }
-      },
-      { threshold: [0.25, 0.55] },
-    );
+        if (rect.top <= focusY) {
+          matched = id;
+        }
+      }
+      setActiveSection(matched);
+    };
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(syncActiveSection);
+    };
+
+    syncActiveSection();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const currentTip = chronoSectionTips[activeSection] ?? chronoSectionTips.dossier;

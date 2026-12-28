@@ -69,16 +69,13 @@ export function TopBar() {
       </a>
 
       <header className="sticky top-0 z-30 border-b border-[#3A2D22] bg-[#14100C]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <a
             href="#dossier"
-            className="flex shrink-0 items-center gap-3 py-1"
+            className="flex shrink-0 items-center py-1"
             aria-label={pickText(shellCopy.brandTitle, locale)}
           >
             <AatLogo variant="ribbon" className="h-7 w-auto" />
-            <span className="hidden font-mono text-[11px] tracking-[0.2em] text-[#B3A38E] xl:inline">
-              CHRONICLE//OS
-            </span>
           </a>
 
           <nav
@@ -89,7 +86,7 @@ export function TopBar() {
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                className="flex items-center gap-1.5 rounded-sm px-2.5 py-2 font-mono text-xs tracking-wider text-[#B3A38E] transition-colors hover:bg-[#261E17] hover:text-[#F3EAD9]"
+                className="flex items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 py-2 font-mono text-xs tracking-wider text-[#B3A38E] transition-colors hover:bg-[#261E17] hover:text-[#F3EAD9]"
               >
                 <span className="text-[#EE7D26]">{item.code}</span>
                 <span>{pickText(item.label, locale)}</span>
@@ -97,10 +94,10 @@ export function TopBar() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <div
               data-testid="jakarta-clock"
-              className="hidden items-center gap-1.5 border border-[#3A2D22] bg-[#1C1611] px-2.5 py-1.5 font-mono text-[11px] text-[#B3A38E] tabular-nums md:flex"
+              className="hidden items-center gap-1.5 whitespace-nowrap border border-[#3A2D22] bg-[#1C1611] px-2.5 py-1.5 font-mono text-[11px] text-[#B3A38E] tabular-nums md:flex"
             >
               <span
                 className="h-1.5 w-1.5 rounded-full bg-[#34D399]"
@@ -114,7 +111,7 @@ export function TopBar() {
               type="button"
               onClick={toggleLocale}
               data-testid="locale-toggle"
-              className="min-h-11 min-w-11 rounded-sm border border-[#3A2D22] bg-[#1C1611] px-2.5 font-mono text-xs font-bold tracking-wider text-[#F3EAD9] transition-colors hover:border-[#EE7D26] hover:bg-[#261E17] sm:min-h-9"
+              className="min-h-11 min-w-11 whitespace-nowrap rounded-sm border border-[#3A2D22] bg-[#1C1611] px-2.5 font-mono text-xs font-bold tracking-wider text-[#F3EAD9] transition-colors hover:border-[#EE7D26] hover:bg-[#261E17] sm:min-h-9"
               aria-label={`Switch language, current ${locale.toUpperCase()}`}
             >
               <span className={cn(locale === "en" && "text-[#EE7D26]")}>EN</span>
@@ -124,43 +121,13 @@ export function TopBar() {
 
             <button
               type="button"
-              onClick={toggleCrtFx}
-              data-testid="crt-toggle"
-              aria-pressed={crtFx}
-              className={cn(
-                "hidden min-h-9 items-center gap-1.5 rounded-sm border px-2.5 font-mono text-xs transition-colors sm:flex",
-                crtFx
-                  ? "border-[#EE7D26]/60 bg-[#261E17] text-[#F3EAD9]"
-                  : "border-[#3A2D22] bg-[#1C1611] text-[#B3A38E] hover:text-[#F3EAD9]",
-              )}
-            >
-              <Monitor className="h-3.5 w-3.5 text-[#EE7D26]" aria-hidden="true" />
-              <span>{pickText(shellCopy.crtLabel, locale)}</span>
-              <span className="text-[#EE7D26]">
-                {crtFx
-                  ? pickText(shellCopy.statusOn, locale)
-                  : pickText(shellCopy.statusOff, locale)}
-              </span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => openTemPad()}
               data-testid="tempad-trigger"
-              className="flex min-h-11 items-center gap-1.5 rounded-sm border border-[#EE7D26] bg-[#EE7D26]/15 px-3 font-mono text-xs font-bold tracking-wider text-[#F3EAD9] transition-colors hover:bg-[#EE7D26] hover:text-[#14100C] sm:min-h-9"
+              className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-sm border border-[#EE7D26] bg-[#EE7D26]/15 px-3 font-mono text-xs font-bold tracking-wider text-[#F3EAD9] transition-colors hover:bg-[#EE7D26] hover:text-[#14100C] sm:min-h-9"
             >
               <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{pickText(shellCopy.tempadButton, locale)}</span>
             </button>
-
-            <a
-              href="/assets/CV_Aprio_Adam_Triansyah.pdf"
-              download="CV_Aprio_Adam_Triansyah.pdf"
-              className="hidden min-h-9 items-center gap-1.5 rounded-sm bg-[#EE7D26] px-3 font-mono text-xs font-bold tracking-wider text-[#14100C] transition-colors hover:bg-[#F3A01E] md:flex"
-            >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{pickText(shellCopy.downloadCv, locale)}</span>
-            </a>
 
             <button
               type="button"
@@ -260,11 +227,31 @@ export function TopBar() {
             <p className="mt-4 text-sm leading-relaxed text-[#F3EAD9]">
               {pickText(shellCopy.tempadPlaceholderBody, locale)}
             </p>
-            <div className="mt-6 flex justify-end">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#3A2D22] pt-4">
+              <button
+                type="button"
+                onClick={toggleCrtFx}
+                data-testid="crt-toggle"
+                aria-pressed={crtFx}
+                className={cn(
+                  "flex min-h-10 items-center gap-2 rounded-sm border px-3 font-mono text-xs transition-colors",
+                  crtFx
+                    ? "border-[#EE7D26]/60 bg-[#261E17] text-[#F3EAD9]"
+                    : "border-[#3A2D22] bg-[#14100C] text-[#B3A38E] hover:text-[#F3EAD9]",
+                )}
+              >
+                <Monitor className="h-3.5 w-3.5 text-[#EE7D26]" aria-hidden="true" />
+                <span>{pickText(shellCopy.crtLabel, locale)}</span>
+                <span className="font-bold text-[#EE7D26]">
+                  {crtFx
+                    ? pickText(shellCopy.statusOn, locale)
+                    : pickText(shellCopy.statusOff, locale)}
+                </span>
+              </button>
               <button
                 type="button"
                 onClick={closeTemPad}
-                className="min-h-11 rounded-sm bg-[#EE7D26] px-4 font-mono text-xs font-bold tracking-wider text-[#14100C] hover:bg-[#F3A01E]"
+                className="min-h-10 rounded-sm bg-[#EE7D26] px-4 font-mono text-xs font-bold tracking-wider text-[#14100C] hover:bg-[#F3A01E]"
               >
                 {pickText(shellCopy.closeConsole, locale)}
               </button>

@@ -27,13 +27,11 @@ test.describe("M1 Foundation Shell", () => {
       "KAPABILITAS SISTEM & LOG COMMIT",
     );
 
-    // Toggle CRT FX off
-    await page.getByTestId("crt-toggle").click();
-    await expect(page.getByTestId("crt-overlay")).toHaveCount(0);
-
-    // Open TemPad standby modal and close via Escape
+    // Open TemPad standby modal, toggle CRT FX off, and close via Escape
     await page.getByTestId("tempad-trigger").click();
     await expect(page.getByTestId("tempad-standby-modal")).toBeVisible();
+    await page.getByTestId("crt-toggle").click();
+    await expect(page.getByTestId("crt-overlay")).toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("tempad-standby-modal")).toHaveCount(0);
 

@@ -32,13 +32,43 @@ export const LOKI_APRIO_LETTERS: LokiLetterSpec[] = [
   },
 ];
 
-export const LOKI_SCRAMBLE_POOL = [
-  "var(--font-bungee)",
-  "var(--font-unifraktur)",
-  "var(--font-shrikhand)",
-  "var(--font-playfair)",
-  "var(--font-space-mono)",
-  "var(--font-bebas-neue)",
+export interface LokiFontEntry {
+  fontVar: string;
+  scale?: number;
+  italic?: boolean;
+}
+
+export const LOKI_22_FONTS: LokiFontEntry[] = [
+  { fontVar: "var(--font-bungee)", scale: 0.92 },
+  { fontVar: "var(--font-unifraktur)", scale: 1.08 },
+  { fontVar: "var(--font-shrikhand)", scale: 0.96 },
+  { fontVar: "var(--font-playfair)", scale: 1.04, italic: true },
+  { fontVar: "var(--font-space-mono)", scale: 0.95 },
+  { fontVar: "var(--font-bebas-neue)", scale: 1.15 },
+  { fontVar: "var(--font-monoton)", scale: 0.88 },
+  { fontVar: "var(--font-press-start)", scale: 0.72 },
+  { fontVar: "var(--font-creepster)", scale: 1.12 },
+  { fontVar: "var(--font-abril)", scale: 1.02 },
+  { fontVar: "var(--font-marker)", scale: 0.95 },
+  { fontVar: "var(--font-glitch)", scale: 0.94 },
+  { fontVar: "var(--font-cinzel)", scale: 0.92 },
+  { fontVar: "var(--font-vt323)", scale: 1.24 },
+  { fontVar: "var(--font-orbitron)", scale: 0.86 },
+  { fontVar: "var(--font-lobster)", scale: 1.06 },
+  { fontVar: "var(--font-syne)", scale: 0.92 },
+  { fontVar: "var(--font-silkscreen)", scale: 0.82 },
+  { fontVar: "var(--font-elite)", scale: 0.98 },
+  { fontVar: "var(--font-righteous)", scale: 0.98 },
+  { fontVar: "var(--font-blackops)", scale: 0.96 },
+  { fontVar: "var(--font-audiowide)", scale: 0.88 },
+];
+
+export const LOKI_COLOR_POOL = [
+  "#EE7D26",
+  "#F3EAD9",
+  "#F3A01E",
+  "#34D399",
+  "#E5C49F",
 ] as const;
 
 export const heroCopy = {

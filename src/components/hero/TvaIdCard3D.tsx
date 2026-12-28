@@ -108,7 +108,7 @@ export function TvaIdCard3D() {
               <div
                 aria-hidden="true"
                 style={{
-                  background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(243,234,217,0.16), transparent 55%)`,
+                  background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(238,125,38,0.08), transparent 52%)`,
                 }}
                 className="pointer-events-none absolute inset-0"
               />

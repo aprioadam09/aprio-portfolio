@@ -1,15 +1,12 @@
 "use client";
 
+import { CapabilitiesSection } from "@/components/capabilities/CapabilitiesSection";
 import { HeroSection } from "@/components/hero/HeroSection";
+import { SacredTimeline } from "@/components/timeline/SacredTimeline";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
 import { pickText, shellCopy } from "@/data/i18n";
 
-const REMAINING_SECTIONS = [
-  "capabilities",
-  "timeline",
-  "archives",
-  "contact",
-] as const;
+const REMAINING_SECTIONS = ["archives", "contact"] as const;
 
 export default function HomePage() {
   const { locale } = usePortfolioPreferences();
@@ -17,6 +14,8 @@ export default function HomePage() {
   return (
     <div>
       <HeroSection />
+      <CapabilitiesSection />
+      <SacredTimeline />
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6">
         {REMAINING_SECTIONS.map((key) => {
           const section = shellCopy.sections[key];

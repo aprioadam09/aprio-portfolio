@@ -51,7 +51,6 @@ function generateFreshCombination(prev: LetterState[]): LetterState[] {
   let greenCount = 0;
 
   for (let i = 0; i < LOKI_APRIO_LETTERS.length; i++) {
-    // Exclude both the letter's previous font and all fonts already assigned in this 5-letter word
     const excludeFonts = new Set<number>(usedFonts);
     excludeFonts.add(prev[i].fontIndex);
     const fontIndex = pickDistinctFontIndex(excludeFonts);
@@ -138,7 +137,6 @@ export function LokiScrambleWord() {
     return clearAllTimers;
   }, [runScramble, clearAllTimers]);
 
-  // Periodically morph 1 random letter permanently while preserving all 5-unique-font & color invariants
   useEffect(() => {
     if (reducedMotion) return;
 
@@ -191,7 +189,7 @@ export function LokiScrambleWord() {
       data-testid="loki-aprio-word"
       aria-label={`APRIO. ${pickText(heroCopy.scrambleHint, locale)}`}
       title={pickText(heroCopy.scrambleHint, locale)}
-      className="group inline-flex h-[64px] cursor-pointer items-center gap-0.5 overflow-hidden rounded-sm text-left sm:h-[84px] lg:h-[98px] focus-visible:outline-2 focus-visible:outline-[#EE7D26]"
+      className="group inline-flex h-[70px] cursor-pointer items-center gap-1 overflow-visible rounded-sm px-1.5 text-left sm:h-[90px] lg:h-[104px] focus-visible:outline-2 focus-visible:outline-[#EE7D26]"
     >
       {LOKI_APRIO_LETTERS.map((spec, idx) => {
         const current = letters[idx];
@@ -212,7 +210,7 @@ export function LokiScrambleWord() {
                 ? "1px 0 0 rgba(224,73,43,0.8), -1px 0 0 rgba(52,211,153,0.7)"
                 : "0 0 18px rgba(238,125,38,0.18)",
             }}
-            className="inline-flex h-full w-[48px] select-none items-center justify-center text-5xl leading-none sm:w-[66px] sm:text-7xl lg:w-[80px] lg:text-[5rem]"
+            className="inline-flex h-full w-[52px] select-none items-center justify-center text-5xl leading-none sm:w-[70px] sm:text-7xl lg:w-[86px] lg:text-[5rem]"
           >
             {spec.char}
           </span>

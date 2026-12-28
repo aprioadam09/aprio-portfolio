@@ -3,8 +3,8 @@ export const profileData = {
   firstName: "APRIO",
   serial: "616-004116-015236",
   role: {
-    en: "AI, Edge CV & Systems Engineer",
-    id: "AI, Edge CV & Systems Engineer",
+    en: "AI & Automation Engineer",
+    id: "AI & Automation Engineer",
   },
   location: "Tangerang / Jakarta, Indonesia",
   email: "aprioadam09@gmail.com",

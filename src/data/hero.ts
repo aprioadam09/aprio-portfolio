@@ -16,7 +16,7 @@ export const LOKI_APRIO_LETTERS: LokiLetterSpec[] = [
   },
   {
     char: "R",
-    settledFontVar: "var(--font-shrikhand)",
+    settledFontVar: "var(--font-bebas-neue)",
     settledColor: "#F3A01E",
   },
   {
@@ -39,25 +39,25 @@ export interface LokiFontEntry {
 }
 
 export const LOKI_CURATED_FONTS: LokiFontEntry[] = [
-  { fontVar: "var(--font-bungee)", scale: 0.88 },
-  { fontVar: "var(--font-unifraktur)", scale: 1.04 },
-  { fontVar: "var(--font-unifraktur-cook)", scale: 1.04 },
-  { fontVar: "var(--font-pirata)", scale: 1.08 },
-  { fontVar: "var(--font-grenze)", scale: 1.04 },
-  { fontVar: "var(--font-playfair)", scale: 0.98, italic: true },
-  { fontVar: "var(--font-cinzel-deco)", scale: 0.88 },
-  { fontVar: "var(--font-cinzel)", scale: 0.94 },
-  { fontVar: "var(--font-abril)", scale: 0.98 },
-  { fontVar: "var(--font-yeseva)", scale: 0.96 },
-  { fontVar: "var(--font-bebas-neue)", scale: 1.1 },
-  { fontVar: "var(--font-monoton)", scale: 0.82 },
-  { fontVar: "var(--font-orbitron)", scale: 0.84 },
-  { fontVar: "var(--font-syne)", scale: 0.88 },
-  { fontVar: "var(--font-righteous)", scale: 0.94 },
-  { fontVar: "var(--font-blackops)", scale: 0.92 },
-  { fontVar: "var(--font-audiowide)", scale: 0.84 },
-  { fontVar: "var(--font-space-mono)", scale: 0.92 },
-  { fontVar: "var(--font-elite)", scale: 0.94 },
+  { fontVar: "var(--font-bungee)", scale: 0.84 },
+  { fontVar: "var(--font-unifraktur)", scale: 1.0 },
+  { fontVar: "var(--font-unifraktur-cook)", scale: 1.0 },
+  { fontVar: "var(--font-pirata)", scale: 1.04 },
+  { fontVar: "var(--font-grenze)", scale: 1.0 },
+  { fontVar: "var(--font-playfair)", scale: 0.96, italic: true },
+  { fontVar: "var(--font-cinzel-deco)", scale: 0.84 },
+  { fontVar: "var(--font-cinzel)", scale: 0.9 },
+  { fontVar: "var(--font-abril)", scale: 0.94 },
+  { fontVar: "var(--font-yeseva)", scale: 0.92 },
+  { fontVar: "var(--font-bebas-neue)", scale: 1.08 },
+  { fontVar: "var(--font-monoton)", scale: 0.76 },
+  { fontVar: "var(--font-orbitron)", scale: 0.76 },
+  { fontVar: "var(--font-syne)", scale: 0.78 },
+  { fontVar: "var(--font-righteous)", scale: 0.9 },
+  { fontVar: "var(--font-blackops)", scale: 0.88 },
+  { fontVar: "var(--font-audiowide)", scale: 0.76 },
+  { fontVar: "var(--font-space-mono)", scale: 0.88 },
+  { fontVar: "var(--font-elite)", scale: 0.9 },
 ];
 
 export const LOKI_PHOSPHOR_GREEN = "#34D399";
@@ -72,16 +72,16 @@ export const LOKI_COLOR_POOL = [
 
 export const heroCopy = {
   eyebrow: {
-    en: "CASE FILE // AI & SYSTEMS ENGINEER",
-    id: "BERKAS KASUS // AI & SYSTEMS ENGINEER",
+    en: "APRIO ADAM TRIANSYAH // CASE FILE",
+    id: "APRIO ADAM TRIANSYAH // BERKAS KASUS",
   },
   greetingPrefix: {
     en: "VARIANT DESIGNATION",
     id: "IDENTITAS VARIAN",
   },
-  fullNameSuffix: {
-    en: "ADAM TRIANSYAH",
-    id: "ADAM TRIANSYAH",
+  roleHeadline: {
+    en: "AI & AUTOMATION ENGINEER",
+    id: "AI & AUTOMATION ENGINEER",
   },
   summary: {
     en: "Artificial Intelligence and Robotics graduate building edge computer vision models, local RAG pipelines, and enterprise automation systems that run reliably in production.",
@@ -101,19 +101,19 @@ export const heroCopy = {
   },
   stats: [
     {
-      value: "3.88",
-      unit: "/ 4.00",
-      label: { en: "GPA · PRASMUL", id: "IPK · PRASMUL" },
+      value: "10+",
+      unit: "PROJECTS",
+      label: { en: "AI, CV & WEB SYSTEMS", id: "SISTEM AI, CV & WEB" },
     },
     {
-      value: "2ND",
-      unit: "PLACE",
-      label: { en: "IAIS AI BOT COMP", id: "KOMPETISI AI BOT" },
+      value: "4",
+      unit: "ROLES",
+      label: { en: "INDUSTRY INTERNSHIPS", id: "PENGALAMAN MAGANG" },
     },
     {
-      value: "3",
-      unit: "LIVE",
-      label: { en: "BROWSER AI DEMOS", id: "DEMO AI BROWSER" },
+      value: "1.5+",
+      unit: "YRS",
+      label: { en: "HANDS-ON AI & RPA", id: "PENGALAMAN AI & RPA" },
     },
   ],
 } as const;

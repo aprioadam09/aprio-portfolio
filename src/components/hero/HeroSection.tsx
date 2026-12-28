@@ -35,7 +35,7 @@ export function HeroSection() {
           <h1 className="mt-2 flex flex-col gap-1">
             <LokiScrambleWord />
             <span className="font-display text-3xl tracking-[0.08em] text-[#F3EAD9] sm:text-5xl">
-              {pickText(heroCopy.fullNameSuffix, locale)}
+              {pickText(heroCopy.roleHeadline, locale)}
             </span>
           </h1>
 

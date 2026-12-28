@@ -7,21 +7,23 @@ test.describe("M1 Foundation Shell", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
-    await expect(page.getByRole("img", { name: "AAT Ribbon Logo" })).toBeVisible();
+    await expect(
+      page.locator("header").getByRole("img", { name: "AAT Ribbon Logo" }),
+    ).toBeVisible();
     await expect(page.getByTestId("jakarta-clock")).toContainText("WIB");
     await expect(page.getByTestId("crt-overlay")).toBeVisible();
 
     // Verify EN default then switch to ID and check reload persistence
-    await expect(page.locator("#capabilities h1")).toContainText(
+    await expect(page.locator("#capabilities h2")).toContainText(
       "SYSTEM CAPABILITIES & COMMIT LOG",
     );
     await page.getByTestId("locale-toggle").click();
-    await expect(page.locator("#capabilities h1")).toContainText(
+    await expect(page.locator("#capabilities h2")).toContainText(
       "KAPABILITAS SISTEM & LOG COMMIT",
     );
 
     await page.reload();
-    await expect(page.locator("#capabilities h1")).toContainText(
+    await expect(page.locator("#capabilities h2")).toContainText(
       "KAPABILITAS SISTEM & LOG COMMIT",
     );
 

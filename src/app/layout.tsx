@@ -8,10 +8,12 @@ import {
   Space_Mono,
   UnifrakturMaguntia,
 } from "next/font/google";
+import { ChronoCompanion } from "@/components/chrono/ChronoCompanion";
 import { CrtOverlay } from "@/components/layout/CrtOverlay";
 import { ShellFooter } from "@/components/layout/ShellFooter";
 import { TopBar } from "@/components/layout/TopBar";
 import { PortfolioPreferencesProvider } from "@/context/PortfolioPreferencesContext";
+import { TemPadProvider } from "@/context/TemPadContext";
 import "./globals.css";
 
 const bebasNeue = Bebas_Neue({
@@ -83,12 +85,15 @@ export default function RootLayout({
     >
       <body className="antialiased">
         <PortfolioPreferencesProvider>
-          <CrtOverlay />
-          <div className="relative flex min-h-dvh flex-col">
-            <TopBar />
-            <main className="flex-1">{children}</main>
-            <ShellFooter />
-          </div>
+          <TemPadProvider>
+            <CrtOverlay />
+            <div className="relative flex min-h-dvh flex-col">
+              <TopBar />
+              <main className="flex-1">{children}</main>
+              <ShellFooter />
+            </div>
+            <ChronoCompanion />
+          </TemPadProvider>
         </PortfolioPreferencesProvider>
       </body>
     </html>

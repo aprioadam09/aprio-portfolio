@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Download, Menu, Monitor, Terminal, X } from "lucide-react";
 import { AatLogo } from "@/components/brand/AatLogo";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
+import { useTemPad } from "@/context/TemPadContext";
 import { navItems, pickText, shellCopy } from "@/data/i18n";
 import { cn } from "@/lib/utils";
 
@@ -20,9 +21,10 @@ function formatJakartaTime(date: Date): string {
 export function TopBar() {
   const { locale, crtFx, toggleLocale, toggleCrtFx } =
     usePortfolioPreferences();
+  const { isOpen: tempadOpen, openTemPad, closeTemPad, toggleTemPad } =
+    useTemPad();
   const [clock, setClock] = useState("--:--:--");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [tempadPreviewOpen, setTempadPreviewOpen] = useState(false);
 
   useEffect(() => {
     const updateClock = () => setClock(formatJakartaTime(new Date()));
@@ -35,7 +37,7 @@ export function TopBar() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMobileOpen(false);
-        setTempadPreviewOpen(false);
+        closeTemPad();
         return;
       }
       const target = event.target as HTMLElement | null;
@@ -47,15 +49,15 @@ export function TopBar() {
 
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setTempadPreviewOpen((prev) => !prev);
-      } else if (event.key === "/" && !tempadPreviewOpen) {
+        toggleTemPad();
+      } else if (event.key === "/" && !tempadOpen) {
         event.preventDefault();
-        setTempadPreviewOpen(true);
+        openTemPad();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [tempadPreviewOpen]);
+  }, [tempadOpen, openTemPad, closeTemPad, toggleTemPad]);
 
   return (
     <>
@@ -143,7 +145,7 @@ export function TopBar() {
 
             <button
               type="button"
-              onClick={() => setTempadPreviewOpen(true)}
+              onClick={() => openTemPad()}
               data-testid="tempad-trigger"
               className="flex min-h-11 items-center gap-1.5 rounded-sm border border-[#EE7D26] bg-[#EE7D26]/15 px-3 font-mono text-xs font-bold tracking-wider text-[#F3EAD9] transition-colors hover:bg-[#EE7D26] hover:text-[#14100C] sm:min-h-9"
             >
@@ -226,14 +228,14 @@ export function TopBar() {
         )}
       </header>
 
-      {tempadPreviewOpen && (
+      {tempadOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="tempad-standby-title"
           data-testid="tempad-standby-modal"
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#14100C]/80 p-4 backdrop-blur-xs"
-          onClick={() => setTempadPreviewOpen(false)}
+          onClick={closeTemPad}
         >
           <div
             className="w-full max-w-lg rounded-xl border-2 border-[#EE7D26] bg-[#1C1611] p-6 shadow-2xl"
@@ -248,7 +250,7 @@ export function TopBar() {
               </h2>
               <button
                 type="button"
-                onClick={() => setTempadPreviewOpen(false)}
+                onClick={closeTemPad}
                 aria-label={pickText(shellCopy.closeConsole, locale)}
                 className="flex h-9 w-9 items-center justify-center rounded-sm border border-[#3A2D22] text-[#F3EAD9] hover:border-[#EE7D26]"
               >
@@ -261,7 +263,7 @@ export function TopBar() {
             <div className="mt-6 flex justify-end">
               <button
                 type="button"
-                onClick={() => setTempadPreviewOpen(false)}
+                onClick={closeTemPad}
                 className="min-h-11 rounded-sm bg-[#EE7D26] px-4 font-mono text-xs font-bold tracking-wider text-[#14100C] hover:bg-[#F3A01E]"
               >
                 {pickText(shellCopy.closeConsole, locale)}

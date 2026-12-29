@@ -22,6 +22,8 @@ import {
   UnifrakturMaguntia,
   Yeseva_One,
 } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SoundtrackDock } from "@/components/audio/SoundtrackDock";
 import { ChronoCompanion } from "@/components/chrono/ChronoCompanion";
 import { CrtOverlay } from "@/components/layout/CrtOverlay";
@@ -116,6 +118,8 @@ export default function RootLayout({
             </TemPadProvider>
           </SoundtrackProvider>
         </PortfolioPreferencesProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

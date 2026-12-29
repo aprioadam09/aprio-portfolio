@@ -1,25 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown, ChevronUp, Database, Loader2, Send } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ChevronDown,
+  ChevronUp,
+  Database,
+  Loader2,
+  Send,
+  Square,
+  Trash2,
+} from "lucide-react";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
-import type { RetrievedChunk } from "@/lib/ai/portfolioRagIndex";
-
-interface RagApiResponse {
-  answer: string;
-  mode: "gemini-rag" | "extractive-fallback";
-  model: string;
-  totalChunks: number;
-  retrievalMs: number;
-  generationMs: number;
-  chunks: RetrievedChunk[];
-}
-
-interface ChatTurn {
-  id: string;
-  question: string;
-  response: RagApiResponse;
-}
+import { useTemPad } from "@/context/TemPadContext";
+import { cn } from "@/lib/utils";
 
 const TEMPLATE_QUESTIONS = {
   en: [
@@ -38,40 +31,49 @@ const TEMPLATE_QUESTIONS = {
 
 export function RagDemoPanel() {
   const { locale } = usePortfolioPreferences();
+  const {
+    ragHistory,
+    ragPendingQuestion,
+    ragLoading,
+    ragError,
+    submitRagQuery,
+    cancelRagQuery,
+    clearRagHistory,
+  } = useTemPad();
+
   const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [history, setHistory] = useState<ChatTurn[]>([]);
   const [showSourcesId, setShowSourcesId] = useState<string | null>(null);
+  const [pulseSubmit, setPulseSubmit] = useState(false);
+  const feedEndRef = useRef<HTMLDivElement | null>(null);
+  const pulseTimerRef = useRef<number | null>(null);
 
-  const askQuestion = async (rawQuestion: string) => {
-    const q = rawQuestion.trim();
-    if (!q || loading) return;
+  useEffect(() => {
+    feedEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [ragHistory.length, ragPendingQuestion]);
 
-    setLoading(true);
-    setError(null);
+  useEffect(() => {
+    const latest = ragHistory[ragHistory.length - 1];
+    if (latest) setShowSourcesId(latest.id);
+  }, [ragHistory]);
+
+  useEffect(() => {
+    return () => {
+      if (pulseTimerRef.current !== null) {
+        window.clearTimeout(pulseTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerSubmit = (rawQuestion: string) => {
+    const trimmed = rawQuestion.trim();
+    if (!trimmed || ragLoading) return;
     setQuery("");
-
-    try {
-      const res = await fetch("/api/rag-chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: q, locale }),
-      });
-      if (!res.ok) throw new Error("RAG endpoint returned an error.");
-      const data = (await res.json()) as RagApiResponse;
-      const turnId = `${Date.now()}`;
-      setHistory((prev) => [...prev, { id: turnId, question: q, response: data }]);
-      setShowSourcesId(turnId);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to reach RAG retrieval service.",
-      );
-    } finally {
-      setLoading(false);
+    setPulseSubmit(true);
+    if (pulseTimerRef.current !== null) {
+      window.clearTimeout(pulseTimerRef.current);
     }
+    pulseTimerRef.current = window.setTimeout(() => setPulseSubmit(false), 260);
+    void submitRagQuery(trimmed, locale);
   };
 
   const templates = TEMPLATE_QUESTIONS[locale];
@@ -84,13 +86,29 @@ export function RagDemoPanel() {
             {`LAB-03 // LIVE PORTFOLIO RAG (CV + PROJECTS + TIMELINE)`}
           </p>
           <h3 className="mt-0.5 font-display text-2xl text-[#F3EAD9]">
-            {locale === "id" ? "Tanya Apa Saja Tentang Aprio" : "Ask Anything About Aprio"}
+            {locale === "id"
+              ? "Tanya Apa Saja Tentang Aprio"
+              : "Ask Anything About Aprio"}
           </h3>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-xs border border-[#34D399]/40 bg-[#1C1611] px-2.5 py-1 font-mono text-[10px] text-[#34D399]">
-          <Database className="h-3 w-3" aria-hidden="true" />
-          <span>34 INDEXED CHUNKS</span>
-        </span>
+
+        <div className="flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-xs border border-[#34D399]/40 bg-[#1C1611] px-2.5 py-1 font-mono text-[10px] text-[#34D399]">
+            <Database className="h-3 w-3" aria-hidden="true" />
+            <span>34 INDEXED CHUNKS</span>
+          </span>
+          {ragHistory.length > 0 && (
+            <button
+              type="button"
+              onClick={clearRagHistory}
+              data-testid="rag-clear-btn"
+              aria-label="Clear chat history"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-xs border border-[#3A2D22] bg-[#1C1611] text-[#B3A38E] transition-colors hover:border-[#E0492B] hover:text-[#E0492B]"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Chat & Retrieval Feed */}
@@ -98,7 +116,7 @@ export function RagDemoPanel() {
         data-testid="rag-answer-output"
         className="flex-1 space-y-3 overflow-y-auto pr-1"
       >
-        {history.length === 0 ? (
+        {ragHistory.length === 0 && !ragPendingQuestion ? (
           <div className="space-y-3 rounded-xs border border-[#3A2D22] bg-[#1C1611] p-4">
             <p className="text-xs leading-relaxed text-[#B3A38E]">
               {locale === "id"
@@ -110,8 +128,8 @@ export function RagDemoPanel() {
                 <button
                   key={tpl}
                   type="button"
-                  onClick={() => void askQuestion(tpl)}
-                  className="rounded-xs border border-[#3A2D22] bg-[#14100C] px-3 py-2 text-left font-mono text-[11px] text-[#F3EAD9] transition-colors hover:border-[#EE7D26] hover:text-[#F3A01E]"
+                  onClick={() => triggerSubmit(tpl)}
+                  className="rounded-xs border border-[#3A2D22] bg-[#14100C] px-3 py-2 text-left font-mono text-[11px] text-[#F3EAD9] transition-all duration-150 hover:border-[#EE7D26] hover:bg-[#261E17] hover:text-[#F3A01E] active:scale-[0.98]"
                 >
                   {tpl}
                 </button>
@@ -119,93 +137,127 @@ export function RagDemoPanel() {
             </div>
           </div>
         ) : (
-          history.map((turn) => {
-            const expanded = showSourcesId === turn.id;
-            return (
-              <div key={turn.id} className="space-y-2">
-                <div className="ml-auto max-w-[85%] rounded-xs border border-[#EE7D26]/50 bg-[#261E17] px-3 py-2 font-mono text-xs text-[#F3EAD9]">
-                  {turn.question}
-                </div>
-
-                <div className="rounded-xs border border-[#34D399]/35 bg-[#1C1611] p-3">
-                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
-                    <span className="font-bold text-[#34D399]">
-                      {turn.response.mode === "gemini-rag"
-                        ? `GEMINI RAG // ${turn.response.model.toUpperCase()}`
-                        : "LOCAL RETRIEVAL // GROUNDED EXTRACT"}
-                    </span>
-                    <span className="tabular-nums text-[#B3A38E]">
-                      {`retrieve ${turn.response.retrievalMs}ms${turn.response.generationMs ? ` · gen ${turn.response.generationMs}ms` : ""}`}
-                    </span>
+          <>
+            {ragHistory.map((turn) => {
+              const expanded = showSourcesId === turn.id;
+              return (
+                <div key={turn.id} className="space-y-2">
+                  <div className="ml-auto max-w-[85%] rounded-xs border border-[#EE7D26]/50 bg-[#261E17] px-3 py-2 font-mono text-xs text-[#F3EAD9]">
+                    {turn.question}
                   </div>
 
-                  <p className="whitespace-pre-line text-xs leading-relaxed text-[#F3EAD9]">
-                    {turn.response.answer}
-                  </p>
+                  <div className="rounded-xs border border-[#34D399]/35 bg-[#1C1611] p-3">
+                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+                      <span className="font-bold text-[#34D399]">
+                        {turn.response.mode === "gemini-rag"
+                          ? `GEMINI RAG // ${turn.response.model.toUpperCase()}`
+                          : "LOCAL RETRIEVAL // GROUNDED EXTRACT"}
+                      </span>
+                      <span className="tabular-nums text-[#B3A38E]">
+                        {`retrieve ${turn.response.retrievalMs}ms${turn.response.generationMs ? ` · gen ${turn.response.generationMs}ms` : ""}`}
+                      </span>
+                    </div>
 
+                    <p className="whitespace-pre-line text-xs leading-relaxed text-[#F3EAD9]">
+                      {turn.response.answer}
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowSourcesId(expanded ? null : turn.id)
+                      }
+                      className="mt-2.5 inline-flex items-center gap-1 font-mono text-[10px] text-[#F3A01E] hover:underline"
+                    >
+                      {expanded ? (
+                        <ChevronUp className="h-3 w-3" aria-hidden="true" />
+                      ) : (
+                        <ChevronDown className="h-3 w-3" aria-hidden="true" />
+                      )}
+                      <span>
+                        {expanded
+                          ? locale === "id"
+                            ? "Sembunyikan Sumber Chunks"
+                            : "Hide Retrieved Chunks"
+                          : locale === "id"
+                            ? `Lihat ${turn.response.chunks.length} Sumber Chunks`
+                            : `Inspect ${turn.response.chunks.length} Retrieved Chunks`}
+                      </span>
+                    </button>
+
+                    {expanded && (
+                      <div className="mt-2 space-y-1.5 border-t border-[#3A2D22] pt-2">
+                        {turn.response.chunks.map((chunk) => (
+                          <div
+                            key={chunk.chunkId}
+                            className="rounded-xs border border-[#3A2D22] bg-[#14100C] p-2"
+                          >
+                            <div className="flex items-center justify-between font-mono text-[10px]">
+                              <span className="font-bold text-[#EE7D26]">
+                                {`[${chunk.chunkId}] ${chunk.source}`}
+                              </span>
+                              <span className="tabular-nums text-[#34D399]">
+                                {`score ${chunk.score.toFixed(2)}`}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 line-clamp-2 text-[11px] text-[#B3A38E]">
+                              {chunk.text}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Optimistic User Bubble + Animated Retrieval Pulse while loading */}
+            {ragPendingQuestion && (
+              <div data-testid="rag-loading-state" className="space-y-2">
+                <div className="ml-auto max-w-[85%] rounded-xs border border-[#EE7D26] bg-[#261E17] px-3 py-2 font-mono text-xs text-[#F3EAD9] shadow-[0_0_16px_rgba(238,125,38,0.2)]">
+                  {ragPendingQuestion}
+                </div>
+                <div className="flex items-center justify-between gap-3 rounded-xs border border-[#EE7D26]/45 bg-[#1C1611] px-3 py-2.5 font-mono text-[11px] text-[#F3A01E]">
+                  <div className="flex items-center gap-2">
+                    <Loader2
+                      className="h-3.5 w-3.5 animate-spin text-[#EE7D26]"
+                      aria-hidden="true"
+                    />
+                    <span className="animate-pulse">
+                      {locale === "id"
+                        ? "Mencari chunks CV & merangkai jawaban..."
+                        : "Retrieving CV chunks & synthesizing answer..."}
+                    </span>
+                  </div>
                   <button
                     type="button"
-                    onClick={() =>
-                      setShowSourcesId(expanded ? null : turn.id)
-                    }
-                    className="mt-2.5 inline-flex items-center gap-1 font-mono text-[10px] text-[#F3A01E] hover:underline"
+                    onClick={cancelRagQuery}
+                    data-testid="rag-cancel-btn"
+                    className="inline-flex items-center gap-1 rounded-xs border border-[#E0492B]/60 px-2 py-0.5 text-[10px] font-bold text-[#E0492B] transition-colors hover:bg-[#E0492B] hover:text-[#14100C]"
                   >
-                    {expanded ? (
-                      <ChevronUp className="h-3 w-3" aria-hidden="true" />
-                    ) : (
-                      <ChevronDown className="h-3 w-3" aria-hidden="true" />
-                    )}
-                    <span>
-                      {expanded
-                        ? locale === "id"
-                          ? "Sembunyikan Sumber Chunks"
-                          : "Hide Retrieved Chunks"
-                        : locale === "id"
-                          ? `Lihat ${turn.response.chunks.length} Sumber Chunks`
-                          : `Inspect ${turn.response.chunks.length} Retrieved Chunks`}
-                    </span>
+                    <Square className="h-2.5 w-2.5" aria-hidden="true" />
+                    <span>STOP</span>
                   </button>
-
-                  {expanded && (
-                    <div className="mt-2 space-y-1.5 border-t border-[#3A2D22] pt-2">
-                      {turn.response.chunks.map((chunk) => (
-                        <div
-                          key={chunk.chunkId}
-                          className="rounded-xs border border-[#3A2D22] bg-[#14100C] p-2"
-                        >
-                          <div className="flex items-center justify-between font-mono text-[10px]">
-                            <span className="font-bold text-[#EE7D26]">
-                              {`[${chunk.chunkId}] ${chunk.source}`}
-                            </span>
-                            <span className="tabular-nums text-[#34D399]">
-                              {`score ${chunk.score.toFixed(2)}`}
-                            </span>
-                          </div>
-                          <p className="mt-0.5 line-clamp-2 text-[11px] text-[#B3A38E]">
-                            {chunk.text}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
                 </div>
               </div>
-            );
-          })
+            )}
+          </>
         )}
 
-        {error && (
+        {ragError && (
           <p className="rounded-xs border border-[#E0492B]/60 bg-[#E0492B]/10 p-2 font-mono text-[11px] text-[#E0492B]">
-            {error}
+            {ragError}
           </p>
         )}
+        <div ref={feedEndRef} />
       </div>
 
-      {/* Question Input Bar */}
+      {/* Question Input Bar with Tactile Submit/Enter Feedback */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void askQuestion(query);
+          triggerSubmit(query);
         }}
         className="flex gap-2 border-t border-[#3A2D22] pt-2.5"
       >
@@ -213,22 +265,28 @@ export function RagDemoPanel() {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          disabled={loading}
+          disabled={ragLoading}
           data-testid="rag-query-input"
           placeholder={
             locale === "id"
               ? "Tanya tentang CV, magang, skripsi, atau skill Aprio..."
               : "Ask about Aprio's CV, internships, thesis, or tech stack..."
           }
-          className="min-w-0 flex-1 rounded-xs border border-[#3A2D22] bg-[#1C1611] px-3 py-2 font-mono text-xs text-[#F3EAD9] placeholder:text-[#B3A38E]/50 focus:border-[#EE7D26] focus:outline-none disabled:opacity-60"
+          className={cn(
+            "min-w-0 flex-1 rounded-xs border bg-[#1C1611] px-3 py-2 font-mono text-xs text-[#F3EAD9] placeholder:text-[#B3A38E]/50 transition-all focus:border-[#EE7D26] focus:shadow-[0_0_12px_rgba(238,125,38,0.18)] focus:outline-none disabled:opacity-60",
+            pulseSubmit ? "border-[#34D399]" : "border-[#3A2D22]",
+          )}
         />
         <button
           type="submit"
-          disabled={loading || !query.trim()}
+          disabled={ragLoading || !query.trim()}
           data-testid="rag-run-btn"
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-xs bg-[#EE7D26] px-4 font-mono text-xs font-bold text-[#14100C] hover:bg-[#F3A01E] disabled:opacity-50"
+          className={cn(
+            "inline-flex min-h-9 items-center gap-1.5 rounded-xs bg-[#EE7D26] px-4 font-mono text-xs font-bold text-[#14100C] transition-all duration-150 hover:bg-[#F3A01E] hover:shadow-[0_0_14px_rgba(238,125,38,0.35)] active:scale-95 disabled:opacity-50",
+            pulseSubmit && "scale-95 bg-[#F3A01E]",
+          )}
         >
-          {loading ? (
+          {ragLoading ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
           ) : (
             <Send className="h-3.5 w-3.5" aria-hidden="true" />

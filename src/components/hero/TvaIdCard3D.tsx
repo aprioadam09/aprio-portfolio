@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Check, Copy, ExternalLink, Mail, RotateCw } from "lucide-react";
 import { AatLogo } from "@/components/brand/AatLogo";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
@@ -14,6 +14,16 @@ export function TvaIdCard3D() {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 });
   const [copied, setCopied] = useState(false);
 
+  const tiltRafRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (tiltRafRef.current !== null) cancelAnimationFrame(tiltRafRef.current);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
   const handlePointerMove = (event: MouseEvent<HTMLDivElement>) => {
     if (reducedMotion || isFlipped) return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -21,10 +31,18 @@ export function TvaIdCard3D() {
     const py = (event.clientY - rect.top) / rect.height;
     const ry = (px - 0.5) * 18;
     const rx = (0.5 - py) * 18;
-    setTilt({ rx, ry, gx: px * 100, gy: py * 100 });
+    if (tiltRafRef.current !== null) cancelAnimationFrame(tiltRafRef.current);
+    tiltRafRef.current = requestAnimationFrame(() => {
+      tiltRafRef.current = null;
+      setTilt({ rx, ry, gx: px * 100, gy: py * 100 });
+    });
   };
 
   const resetTilt = () => {
+    if (tiltRafRef.current !== null) {
+      cancelAnimationFrame(tiltRafRef.current);
+      tiltRafRef.current = null;
+    }
     setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
   };
 
@@ -38,7 +56,8 @@ export function TvaIdCard3D() {
     try {
       await navigator.clipboard.writeText(profileData.email);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
     }

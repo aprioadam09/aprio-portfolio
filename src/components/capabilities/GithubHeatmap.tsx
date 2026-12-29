@@ -28,25 +28,27 @@ export function GithubHeatmap() {
   );
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
     async function load() {
       try {
-        const res = await fetch("/api/github-contributions");
+        const res = await fetch("/api/github-contributions", {
+          signal: controller.signal,
+        });
         if (!res.ok) throw new Error("Failed");
         const json = (await res.json()) as GithubContributionsPayload;
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setData(json);
           setLoading(false);
         }
       } catch {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
     }
-    load();
+    void load();
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, []);
 

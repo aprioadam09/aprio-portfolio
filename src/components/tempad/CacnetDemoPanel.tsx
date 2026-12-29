@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Camera,
   CameraOff,
@@ -14,198 +13,31 @@ import {
 } from "lucide-react";
 import { ModelConfirmModal } from "@/components/tempad/ModelConfirmModal";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
-import { drawCacnetOverlay } from "@/lib/ai/cacnetCanvasRenderer";
-import {
-  isCacnetLoaded,
-  loadCacnetModel,
-  runCacnetInference,
-  type CacnetResult,
-} from "@/lib/ai/cacnetOnnxEngine";
+import { useCacnetController } from "@/lib/hooks/useCacnetController";
 import { cn } from "@/lib/utils";
-
-const DEFAULT_SAMPLE = "/samples/cacnet-sample-1.png";
-type CacnetMode = "photo" | "camera";
 
 export function CacnetDemoPanel() {
   const { locale } = usePortfolioPreferences();
-  const [mode, setMode] = useState<CacnetMode>("photo");
-  const [imageUrl, setImageUrl] = useState(DEFAULT_SAMPLE);
-  const [showHeatmap, setShowHeatmap] = useState(true);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [pendingAction, setPendingAction] = useState<"photo" | "camera">("photo");
-  const [loading, setLoading] = useState(false);
-  const [cameraActive, setCameraActive] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<CacnetResult | null>(null);
-
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const imgRef = useRef<HTMLImageElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const rafRef = useRef<number | null>(null);
-  const busyRef = useRef(false);
-  const lastInferRef = useRef(0);
-  const latestResRef = useRef<CacnetResult | null>(null);
-  const heatmapRef = useRef(showHeatmap);
-
-  useEffect(() => {
-    heatmapRef.current = showHeatmap;
-  }, [showHeatmap]);
-
-  const stopCamera = useCallback(() => {
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop());
-      streamRef.current = null;
-    }
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-    setCameraActive(false);
-  }, []);
-
-  useEffect(() => {
-    return () => stopCamera();
-  }, [stopCamera]);
-
-  useEffect(() => {
-    if (mode !== "photo") return;
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      imgRef.current = img;
-      if (canvasRef.current) {
-        drawCacnetOverlay(canvasRef.current, img, result, showHeatmap, false);
-      }
-    };
-    img.src = imageUrl;
-  }, [mode, imageUrl, result, showHeatmap]);
-
-  const executePhotoInference = async () => {
-    if (!imgRef.current) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await runCacnetInference(imgRef.current);
-      setResult(res);
-      latestResRef.current = res;
-      if (canvasRef.current) {
-        drawCacnetOverlay(canvasRef.current, imgRef.current, res, showHeatmap, false);
-      }
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to run ONNX inference.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const startLiveCamera = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      await loadCacnetModel();
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-      setCameraActive(true);
-
-      const loop = () => {
-        const video = videoRef.current;
-        const canvas = canvasRef.current;
-        if (!video || !canvas || !streamRef.current) return;
-        if (video.readyState >= 2) {
-          drawCacnetOverlay(canvas, video, latestResRef.current, heatmapRef.current, true);
-          const now = performance.now();
-          if (!busyRef.current && now - lastInferRef.current > 280) {
-            busyRef.current = true;
-            lastInferRef.current = now;
-            void runCacnetInference(video)
-              .then((res) => {
-                latestResRef.current = res;
-                setResult(res);
-              })
-              .catch(() => {})
-              .finally(() => {
-                busyRef.current = false;
-              });
-          }
-        }
-        rafRef.current = requestAnimationFrame(loop);
-      };
-      rafRef.current = requestAnimationFrame(loop);
-    } catch (err) {
-      stopCamera();
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Camera permission denied or ONNX model failed to load.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleRunPhoto = () => {
-    if (isCacnetLoaded()) void executePhotoInference();
-    else {
-      setPendingAction("photo");
-      setConfirmOpen(true);
-    }
-  };
-
-  const handleToggleCamera = () => {
-    if (cameraActive) {
-      stopCamera();
-      return;
-    }
-    if (isCacnetLoaded()) void startLiveCamera();
-    else {
-      setPendingAction("camera");
-      setConfirmOpen(true);
-    }
-  };
-
-  const handleUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    stopCamera();
-    setMode("photo");
-    setResult(null);
-    latestResRef.current = null;
-    setImageUrl(URL.createObjectURL(file));
-  };
-
-  const handleDownloadCrop = () => {
-    const src = mode === "camera" ? videoRef.current : imgRef.current;
-    if (!src || !result) return;
-    const natW = src instanceof HTMLVideoElement ? src.videoWidth : src.naturalWidth;
-    const natH = src instanceof HTMLVideoElement ? src.videoHeight : src.naturalHeight;
-    if (!natW || !natH) return;
-    const [nx1, ny1, nx2, ny2] = result.boxNorm;
-    const sx = Math.round(nx1 * natW);
-    const sy = Math.round(ny1 * natH);
-    const sw = Math.max(16, Math.round((nx2 - nx1) * natW));
-    const sh = Math.max(16, Math.round((ny2 - ny1) * natH));
-    const out = document.createElement("canvas");
-    out.width = sw;
-    out.height = sh;
-    out.getContext("2d")?.drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
-    const a = document.createElement("a");
-    a.href = out.toDataURL("image/png");
-    a.download = "cacnet-optimal-crop.png";
-    a.click();
-  };
+  const {
+    mode,
+    setMode,
+    showHeatmap,
+    setShowHeatmap,
+    confirmOpen,
+    setConfirmOpen,
+    loading,
+    cameraActive,
+    error,
+    result,
+    canvasRef,
+    videoRef,
+    stopCamera,
+    handleRunPhoto,
+    handleToggleCamera,
+    handleUpload,
+    handleDownloadCrop,
+    confirmDownloadAndRun,
+  } = useCacnetController();
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_0.85fr]">
@@ -306,7 +138,12 @@ export function CacnetDemoPanel() {
               <label className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xs border border-[#3A2D22] bg-[#1C1611] px-3 font-mono text-[11px] text-[#F3EAD9] hover:border-[#EE7D26]">
                 <Upload className="h-3.5 w-3.5 text-[#EE7D26]" aria-hidden="true" />
                 <span>{locale === "id" ? "Unggah Foto" : "Upload"}</span>
-                <input type="file" accept="image/*" onChange={handleUpload} className="sr-only" />
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleUpload}
+                  className="sr-only"
+                />
               </label>
             </>
           ) : (
@@ -423,11 +260,7 @@ export function CacnetDemoPanel() {
         fileName="cacnet-mobilenetv2.onnx"
         sizeLabel="20.6 MB"
         onCancel={() => setConfirmOpen(false)}
-        onConfirm={() => {
-          setConfirmOpen(false);
-          if (pendingAction === "camera") void startLiveCamera();
-          else void executePhotoInference();
-        }}
+        onConfirm={confirmDownloadAndRun}
       />
     </div>
   );

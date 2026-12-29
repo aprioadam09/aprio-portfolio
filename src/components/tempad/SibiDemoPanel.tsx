@@ -1,136 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, CameraOff, Copy, Delete, Loader2, Trash2 } from "lucide-react";
 import { ModelConfirmModal } from "@/components/tempad/ModelConfirmModal";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
-import {
-  isSibiLoaded,
-  loadSibiModel,
-  recognizeSibiVideoFrame,
-} from "@/lib/ai/sibiMediaPipeEngine";
+import { useSibiController } from "@/lib/hooks/useSibiController";
 
 export function SibiDemoPanel() {
   const { locale } = usePortfolioPreferences();
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [cameraActive, setCameraActive] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [threshold, setThreshold] = useState(0.55);
-  const [prediction, setPrediction] = useState({
-    gesture: "-",
-    confidence: 0,
-    latencyMs: 0,
-  });
-  const [sentence, setSentence] = useState("");
-
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const rafRef = useRef<number | null>(null);
-  const lastGestureRef = useRef("");
-  const streakRef = useRef(0);
-  const lastAppendTimeRef = useRef(0);
-  const thresholdRef = useRef(threshold);
-
-  useEffect(() => {
-    thresholdRef.current = threshold;
-  }, [threshold]);
-
-  const stopCamera = useCallback(() => {
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop());
-      streamRef.current = null;
-    }
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-    setCameraActive(false);
-  }, []);
-
-  useEffect(() => {
-    return () => stopCamera();
-  }, [stopCamera]);
-
-  const startLoop = useCallback(() => {
-    const tick = async () => {
-      const video = videoRef.current;
-      if (!video || !streamRef.current) return;
-      if (video.readyState >= 2) {
-        try {
-          const res = await recognizeSibiVideoFrame(video, performance.now());
-          if (res.gesture && res.confidence >= thresholdRef.current) {
-            setPrediction(res);
-            if (res.gesture === lastGestureRef.current) {
-              streakRef.current += 1;
-            } else {
-              lastGestureRef.current = res.gesture;
-              streakRef.current = 1;
-            }
-            const now = performance.now();
-            if (streakRef.current >= 4 && now - lastAppendTimeRef.current > 1100) {
-              setSentence((prev) => (prev + res.gesture).slice(-32));
-              lastAppendTimeRef.current = now;
-              streakRef.current = 0;
-            }
-          } else {
-            setPrediction({
-              gesture: "-",
-              confidence: res.confidence,
-              latencyMs: res.latencyMs,
-            });
-          }
-        } catch {
-          // Skip transient frame error
-        }
-      }
-      rafRef.current = requestAnimationFrame(tick);
-    };
-    rafRef.current = requestAnimationFrame(tick);
-  }, []);
-
-  const startSibiSession = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      await loadSibiModel();
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-      setCameraActive(true);
-      startLoop();
-    } catch (err) {
-      stopCamera();
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Camera permission denied or MediaPipe failed to initialize.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleToggleCamera = () => {
-    if (cameraActive) {
-      stopCamera();
-      return;
-    }
-    if (isSibiLoaded()) {
-      void startSibiSession();
-    } else {
-      setConfirmOpen(true);
-    }
-  };
+  const {
+    confirmOpen,
+    setConfirmOpen,
+    loading,
+    cameraActive,
+    error,
+    threshold,
+    setThreshold,
+    prediction,
+    sentence,
+    setSentence,
+    videoRef,
+    startSibiSession,
+    handleToggleCamera,
+  } = useSibiController();
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_0.85fr]">
@@ -193,7 +84,7 @@ export function SibiDemoPanel() {
         <div className="space-y-3">
           <div>
             <p className="font-mono text-[10px] tracking-widest text-[#EE7D26]">
-              LAB-02 // MEDIAPIPE GESTURE (.TASK 8.1 MB)
+              {`LAB-02 // MEDIAPIPE GESTURE (.TASK 8.1 MB)`}
             </p>
             <h3 className="mt-1 font-display text-2xl text-[#F3EAD9]">
               SIBI Sign Language Detector

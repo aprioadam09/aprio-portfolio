@@ -71,6 +71,21 @@ export function LokiScrambleWord() {
   const [letters, setLetters] = useState<LetterState[]>(INITIAL_STATE);
   const stateRef = useRef<LetterState[]>(INITIAL_STATE);
   const timersRef = useRef<number[]>([]);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const inViewRef = useRef(true);
+
+  useEffect(() => {
+    const el = buttonRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inViewRef.current = Boolean(entries[0]?.isIntersecting);
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     stateRef.current = letters;
@@ -141,6 +156,7 @@ export function LokiScrambleWord() {
     if (reducedMotion) return;
 
     const interval = window.setInterval(() => {
+      if (document.hidden || !inViewRef.current) return;
       const targetIdx = Math.floor(Math.random() * LOKI_APRIO_LETTERS.length);
 
       setLetters((prev) => {
@@ -183,6 +199,7 @@ export function LokiScrambleWord() {
 
   return (
     <button
+      ref={buttonRef}
       type="button"
       onClick={runScramble}
       onMouseEnter={runScramble}

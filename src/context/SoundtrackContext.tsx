@@ -84,6 +84,8 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
   const playerRef = useRef<YTPlayerInstance | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const readyRef = useRef(false);
+  const desiredPlayingRef = useRef(false);
+  const desiredTrackIndexRef = useRef(0);
   const userPausedRef = useRef(false);
   const volumeRef = useRef(volume);
   const isMutedRef = useRef(isMuted);
@@ -103,75 +105,86 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
     }
   }, [isMuted]);
 
-  const ensurePlayer = useCallback(
-    (autoPlayOnReady: boolean) => {
-      if (playerRef.current || !hostRef.current) return;
+  const ensurePlayer = useCallback((playWhenReady: boolean) => {
+    if (playWhenReady && !userPausedRef.current) {
+      desiredPlayingRef.current = true;
+    }
+    if (playerRef.current || !hostRef.current) return;
 
-      const init = () => {
-        if (playerRef.current || !hostRef.current || !window.YT?.Player) return;
-        playerRef.current = new window.YT.Player(hostRef.current, {
-          height: "1",
-          width: "1",
-          videoId: SOUNDTRACK_LIST[0].id,
-          playerVars: {
-            autoplay: autoPlayOnReady ? 1 : 0,
-            controls: 0,
-            disablekb: 1,
-            loop: 1,
-            playsinline: 1,
-            rel: 0,
+    const init = () => {
+      if (playerRef.current || !hostRef.current || !window.YT?.Player) return;
+      const initialTrack = SOUNDTRACK_LIST[desiredTrackIndexRef.current] ?? SOUNDTRACK_LIST[0];
+
+      playerRef.current = new window.YT.Player(hostRef.current, {
+        height: "1",
+        width: "1",
+        videoId: initialTrack.id,
+        playerVars: {
+          autoplay: desiredPlayingRef.current ? 1 : 0,
+          controls: 0,
+          disablekb: 1,
+          loop: 1,
+          playsinline: 1,
+          rel: 0,
+        },
+        events: {
+          onReady: (event) => {
+            readyRef.current = true;
+            event.target.setVolume(volumeRef.current);
+            if (isMutedRef.current) event.target.mute();
+
+            // Sync latest requested track if user skipped before YT script finished loading
+            const latestTrack = SOUNDTRACK_LIST[desiredTrackIndexRef.current];
+            if (latestTrack && latestTrack.id !== initialTrack.id) {
+              event.target.loadVideoById(latestTrack.id);
+            }
+
+            if (desiredPlayingRef.current && !userPausedRef.current) {
+              event.target.playVideo();
+              setIsPlaying(true);
+            } else {
+              event.target.pauseVideo();
+              setIsPlaying(false);
+            }
           },
-          events: {
-            onReady: (event) => {
-              readyRef.current = true;
-              event.target.setVolume(volumeRef.current);
-              if (isMutedRef.current) event.target.mute();
-              if (autoPlayOnReady && !userPausedRef.current) {
-                event.target.playVideo();
-                setIsPlaying(true);
-              }
-            },
-            onStateChange: (event) => {
-              // 0 = ended -> loop to next track, 1 = playing, 2 = paused
-              if (event.data === 0) {
-                setTrackIndex((prev) => {
-                  const next = (prev + 1) % SOUNDTRACK_LIST.length;
-                  playerRef.current?.loadVideoById(SOUNDTRACK_LIST[next].id);
-                  return next;
-                });
-              } else if (event.data === 1) {
-                setIsPlaying(true);
-              } else if (event.data === 2) {
-                setIsPlaying(false);
-              }
-            },
+          onStateChange: (event) => {
+            if (event.data === 0) {
+              setTrackIndex((prev) => {
+                const next = (prev + 1) % SOUNDTRACK_LIST.length;
+                desiredTrackIndexRef.current = next;
+                playerRef.current?.loadVideoById(SOUNDTRACK_LIST[next].id);
+                return next;
+              });
+            } else if (event.data === 1) {
+              setIsPlaying(true);
+            } else if (event.data === 2) {
+              setIsPlaying(false);
+            }
           },
-        });
-      };
+        },
+      });
+    };
 
-      if (window.YT?.Player) {
-        init();
-        return;
-      }
+    if (window.YT?.Player) {
+      init();
+      return;
+    }
 
-      const prevCb = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => {
-        prevCb?.();
-        init();
-      };
+    const prevCb = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      prevCb?.();
+      init();
+    };
 
-      if (!document.getElementById("yt-iframe-api-script")) {
-        const script = document.createElement("script");
-        script.id = "yt-iframe-api-script";
-        script.src = "https://www.youtube.com/iframe_api";
-        script.async = true;
-        document.body.appendChild(script);
-      }
-    },
-    [],
-  );
+    if (!document.getElementById("yt-iframe-api-script")) {
+      const script = document.createElement("script");
+      script.id = "yt-iframe-api-script";
+      script.src = "https://www.youtube.com/iframe_api";
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  }, []);
 
-  // Start background music cleanly on first user gesture (browser autoplay compliant)
   useEffect(() => {
     const startOnFirstGesture = () => {
       if (userPausedRef.current) return;
@@ -192,19 +205,43 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
     };
   }, [ensurePlayer]);
 
+  // Clean up YT player instance on provider unmount
+  useEffect(() => {
+    return () => {
+      if (playerRef.current) {
+        try {
+          playerRef.current.destroy();
+        } catch {
+          // Ignore YT teardown errors
+        }
+        playerRef.current = null;
+        readyRef.current = false;
+      }
+    };
+  }, []);
+
   const togglePlay = useCallback(() => {
     if (!playerRef.current) {
-      userPausedRef.current = false;
-      ensurePlayer(true);
-      setIsPlaying(true);
+      if (desiredPlayingRef.current) {
+        userPausedRef.current = true;
+        desiredPlayingRef.current = false;
+        setIsPlaying(false);
+      } else {
+        userPausedRef.current = false;
+        desiredPlayingRef.current = true;
+        ensurePlayer(true);
+        setIsPlaying(true);
+      }
       return;
     }
     if (isPlaying) {
       userPausedRef.current = true;
+      desiredPlayingRef.current = false;
       playerRef.current.pauseVideo();
       setIsPlaying(false);
     } else {
       userPausedRef.current = false;
+      desiredPlayingRef.current = true;
       playerRef.current.playVideo();
       setIsPlaying(true);
     }
@@ -215,8 +252,11 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
       const normalized =
         ((index % SOUNDTRACK_LIST.length) + SOUNDTRACK_LIST.length) %
         SOUNDTRACK_LIST.length;
+      desiredTrackIndexRef.current = normalized;
       setTrackIndex(normalized);
       userPausedRef.current = false;
+      desiredPlayingRef.current = true;
+
       if (!playerRef.current) {
         ensurePlayer(true);
         setIsPlaying(true);
@@ -232,12 +272,12 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
   );
 
   const nextTrack = useCallback(() => {
-    selectTrack(trackIndex + 1);
-  }, [selectTrack, trackIndex]);
+    selectTrack(desiredTrackIndexRef.current + 1);
+  }, [selectTrack]);
 
   const prevTrack = useCallback(() => {
-    selectTrack(trackIndex - 1);
-  }, [selectTrack, trackIndex]);
+    selectTrack(desiredTrackIndexRef.current - 1);
+  }, [selectTrack]);
 
   const volumeUp = useCallback(() => {
     setIsMuted(false);

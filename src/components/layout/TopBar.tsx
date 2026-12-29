@@ -1,36 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Menu, Monitor, Terminal, X } from "lucide-react";
+import { FileText, Menu, Monitor, Terminal, X } from "lucide-react";
 import { AatLogo } from "@/components/brand/AatLogo";
+import { JakartaClock } from "@/components/layout/JakartaClock";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
 import { useTemPad } from "@/context/TemPadContext";
 import { navItems, pickText, shellCopy } from "@/data/i18n";
 import { cn } from "@/lib/utils";
 
-function formatJakartaTime(date: Date): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Jakarta",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  }).format(date);
-}
-
 export function TopBar() {
   const { locale, crtFx, toggleLocale, toggleCrtFx } =
     usePortfolioPreferences();
   const { isOpen: tempadOpen, openTemPad, toggleTemPad } = useTemPad();
-  const [clock, setClock] = useState("--:--:--");
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  useEffect(() => {
-    const updateClock = () => setClock(formatJakartaTime(new Date()));
-    updateClock();
-    const timer = window.setInterval(updateClock, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -93,17 +76,7 @@ export function TopBar() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
-            <div
-              data-testid="jakarta-clock"
-              className="hidden items-center gap-1.5 whitespace-nowrap border border-[#3A2D22] bg-[#1C1611] px-2.5 py-1.5 font-mono text-[11px] text-[#B3A38E] tabular-nums md:flex"
-            >
-              <span
-                className="h-1.5 w-1.5 rounded-full bg-[#34D399]"
-                aria-hidden="true"
-              />
-              <span>{clock}</span>
-              <span className="text-[#EE7D26]">WIB</span>
-            </div>
+            <JakartaClock />
 
             <button
               type="button"
@@ -178,14 +151,17 @@ export function TopBar() {
                   {crtFx ? "ON" : "OFF"}
                 </span>
               </button>
-              <a
-                href="/assets/CV_Aprio_Adam_Triansyah.pdf"
-                download="CV_Aprio_Adam_Triansyah.pdf"
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openTemPad("dossier");
+                }}
                 className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm bg-[#EE7D26] px-3 font-mono text-xs font-bold text-[#14100C]"
               >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span>{pickText(shellCopy.downloadCv, locale)}</span>
-              </a>
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                <span>{locale === "id" ? "Lihat CV" : "View CV"}</span>
+              </button>
             </div>
           </div>
         )}

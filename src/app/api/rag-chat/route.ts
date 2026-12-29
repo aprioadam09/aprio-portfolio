@@ -6,6 +6,23 @@ import {
 } from "@/lib/ai/portfolioRagIndex";
 
 const GEMINI_MODEL = "gemini-helium";
+const GEMINI_TIMEOUT_MS = 12_000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Gemini request timed out")), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
 
 export async function POST(request: Request) {
   try {
@@ -30,7 +47,7 @@ export async function POST(request: Request) {
     );
 
     const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
+    if (!apiKey || request.signal.aborted) {
       return NextResponse.json({
         answer: buildExtractiveFallbackAnswer(chunks, locale),
         mode: "extractive-fallback",
@@ -59,12 +76,15 @@ export async function POST(request: Request) {
     const tGen0 = performance.now();
     try {
       const client = new GoogleGenAI({ apiKey });
-      const interaction = await client.interactions.create({
-        model: GEMINI_MODEL,
-        store: false,
-        system_instruction: systemInstruction,
-        input: `Retrieved Context:\n${contextBlock}\n\nUser Question:\n${query}`,
-      });
+      const interaction = await withTimeout(
+        client.interactions.create({
+          model: GEMINI_MODEL,
+          store: false,
+          system_instruction: systemInstruction,
+          input: `Retrieved Context:\n${contextBlock}\n\nUser Question:\n${query}`,
+        }),
+        GEMINI_TIMEOUT_MS,
+      );
 
       const generationMs = Math.round(performance.now() - tGen0);
       const text = interaction.output_text?.trim();
@@ -81,7 +101,7 @@ export async function POST(request: Request) {
         });
       }
     } catch {
-      // Graceful fallback if Gemini API quota/network is unavailable
+      // Graceful fallback if Gemini API quota/network/timeout triggers
     }
 
     return NextResponse.json({

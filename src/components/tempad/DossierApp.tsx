@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Award,
   Check,
@@ -32,6 +32,13 @@ export function DossierApp() {
   const [zoom, setZoom] = useState(100);
   const [fitMode, setFitMode] = useState<FitMode>("FitH");
   const [selectedCertId, setSelectedCertId] = useState(certificateRecords[1].id);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const selectedCert =
     certificateRecords.find((c) => c.id === selectedCertId) ??
@@ -42,7 +49,8 @@ export function DossierApp() {
     try {
       await navigator.clipboard.writeText(profileData.email);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
     }

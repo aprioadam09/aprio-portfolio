@@ -179,23 +179,6 @@ body {
   }
 }
 
-html[data-nav-bypass="true"] .tva-pinned-wrapper {
-  height: auto !important;
-}
-
-html[data-nav-bypass="true"] .tva-pinned-stage {
-  position: relative !important;
-  top: 0 !important;
-  height: auto !important;
-  min-height: calc(100dvh - 4rem);
-  padding-top: 2rem;
-  padding-bottom: 2rem;
-}
-
-html[data-nav-bypass="true"] .tva-pinned-track {
-  transform: none !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .tva-marquee-left,
   .tva-marquee-right {

@@ -41,8 +41,6 @@ export function SoundtrackDock() {
   const [hovered, setHovered] = useState(false);
   const expanded = pinnedOpen || hovered;
 
-  const progressPct =
-    duration > 0 ? Math.min(100, Math.round((currentTime / duration) * 100)) : 0;
   const effectiveVolume = isMuted ? 0 : volume;
 
   return (
@@ -56,7 +54,7 @@ export function SoundtrackDock() {
       {expanded && (
         <div
           data-testid="soundtrack-popover"
-          className="flex w-52 flex-col gap-2 rounded-sm border border-[#EE7D26]/60 bg-[#14100C]/95 p-3 shadow-[0_14px_34px_rgba(0,0,0,0.8)] backdrop-blur-xs"
+          className="flex w-56 flex-col gap-2 rounded-sm border border-[#EE7D26]/60 bg-[#14100C]/95 p-3 shadow-[0_14px_34px_rgba(0,0,0,0.8)] backdrop-blur-xs"
         >
           <div className="flex items-center justify-between gap-1.5 border-b border-[#3A2D22] pb-1.5">
             <span
@@ -86,7 +84,6 @@ export function SoundtrackDock() {
               <span data-testid="soundtrack-timestamp">
                 {`${formatTimestamp(currentTime)} / ${duration > 0 ? formatTimestamp(duration) : "--:--"}`}
               </span>
-              <span>{`${progressPct}%`}</span>
             </div>
             <input
               type="range"
@@ -164,12 +161,12 @@ export function SoundtrackDock() {
               onChange={(e) => setVolumeLevel(Number(e.target.value))}
               data-testid="soundtrack-vol-slider"
               aria-label="Soundtrack volume"
-              className="h-1.5 flex-1 cursor-pointer accent-[#EE7D26]"
+              className="h-1.5 min-w-0 flex-1 cursor-pointer accent-[#EE7D26]"
             />
 
             <span
               data-testid="soundtrack-vol-value"
-              className="w-8 shrink-0 text-right tabular-nums text-[#B3A38E]"
+              className="w-9 shrink-0 text-right tabular-nums text-[#B3A38E]"
             >
               {`${effectiveVolume}%`}
             </span>

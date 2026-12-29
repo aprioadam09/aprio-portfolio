@@ -38,6 +38,7 @@ export interface ProjectArchiveItem {
   demoType: ProjectDemoType;
   demoUrl: string | null;
   repoUrl: string | null;
+  thumbnailSrc?: string;
   confidential: boolean;
   metrics?: ProjectMetric[];
 }

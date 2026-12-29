@@ -9,7 +9,7 @@ import {
   type CacnetResult,
 } from "@/lib/ai/cacnetOnnxEngine";
 
-export const DEFAULT_CACNET_SAMPLE = "/samples/cacnet-sample-1.png";
+export const DEFAULT_CACNET_SAMPLE = "/samples/cacnet-sample-1.webp";
 export type CacnetMode = "photo" | "camera";
 
 export function useCacnetController() {

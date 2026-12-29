@@ -102,8 +102,19 @@ export function ProjectVisualStage({
       </div>
 
       <div className="relative my-3 aspect-[16/9] w-full overflow-hidden rounded-xs border border-[#3A2D22]/80 bg-[#111520]">
-        <SchematicArtwork category={project.category} />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(10,7,5,0.55)_100%)]" />
+        {project.thumbnailSrc ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={project.thumbnailSrc}
+            alt={project.title.en}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover/card:scale-[1.03]"
+          />
+        ) : (
+          <SchematicArtwork category={project.category} />
+        )}
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_62%,rgba(10,7,5,0.42)_100%)]" />
       </div>
 
       <div className="flex items-center justify-between gap-2 font-mono text-[10px]">

@@ -119,6 +119,7 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoType: "onnx-cacnet",
     demoUrl: null,
     repoUrl: "https://github.com/aprioadam09/CACNet-Modification",
+    thumbnailSrc: "/projects/cacnet-edge.webp",
     confidential: false,
     metrics: [
       { label: { en: "Best Model", id: "Model Terbaik" }, value: "10.35 MB" },
@@ -152,6 +153,7 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoType: "mediapipe-sibi",
     demoUrl: null,
     repoUrl: "https://github.com/yukidamanik19/SIBI-Detector",
+    thumbnailSrc: "/projects/sibi-detector.webp",
     confidential: false,
     metrics: [
       { label: { en: "Task Bundle", id: "Ukuran Model" }, value: "8.08 MB" },
@@ -309,6 +311,7 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoType: "case-study",
     demoUrl: null,
     repoUrl: null,
+    thumbnailSrc: "/projects/corporate-spy.webp",
     confidential: false,
   },
   {
@@ -332,8 +335,9 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     ],
     techStack: ["Next.js", "TypeScript", "Framer Motion", "Tailwind CSS", "Vitest"],
     demoType: "external-live",
-    demoUrl: "https://github.com/aprioadam09/11th-intake",
+    demoUrl: "https://11thintake.my.id",
     repoUrl: "https://github.com/aprioadam09/11th-intake",
+    thumbnailSrc: "/projects/11th-intake.webp",
     confidential: false,
   },
   {
@@ -359,6 +363,7 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoType: "case-study",
     demoUrl: null,
     repoUrl: null,
+    thumbnailSrc: "/projects/iot-weather-station.webp",
     confidential: false,
   },
   {
@@ -409,6 +414,7 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoType: "case-study",
     demoUrl: null,
     repoUrl: null,
+    thumbnailSrc: "/projects/remotion-video.webp",
     confidential: false,
   },
 ];

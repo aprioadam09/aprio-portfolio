@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useAnimate } from "framer-motion";
 import { X } from "lucide-react";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
 import { useTemPad } from "@/context/TemPadContext";
@@ -25,9 +25,9 @@ const OBSERVED_IDS = [
 
 const POSE_SPRING = {
   type: "spring" as const,
-  stiffness: 380,
-  damping: 26,
-  mass: 0.72,
+  stiffness: 420,
+  damping: 24,
+  mass: 0.68,
 };
 
 interface ChronoSpriteStageProps {
@@ -43,6 +43,26 @@ function ChronoSpriteStage({
   reducedMotion,
   sizeClass,
 }: ChronoSpriteStageProps) {
+  const [scope, animate] = useAnimate<HTMLDivElement>();
+  const prevPoseRef = useRef<ChronoPoseId>(activePose);
+  const activeSpec = CHRONO_POSES[activePose];
+
+  // Classic 1960s cel squash-and-stretch pop on pose swap (zero double-pose opacity overlap)
+  useEffect(() => {
+    if (prevPoseRef.current === activePose) return;
+    prevPoseRef.current = activePose;
+    if (reducedMotion || !scope.current) return;
+
+    void animate(
+      scope.current,
+      {
+        scaleX: [1.08, 0.95, 1.02, 1],
+        scaleY: [0.92, 1.06, 0.99, 1],
+      },
+      { duration: 0.28, ease: "easeOut" },
+    );
+  }, [activePose, reducedMotion, animate, scope]);
+
   return (
     <div
       data-testid="chrono-sprite-stage"
@@ -54,44 +74,35 @@ function ChronoSpriteStage({
         className="relative h-full w-full"
         animate={
           reducedMotion
-            ? { y: 0, scale: 1 }
+            ? { y: 0, scale: 1, rotate: 0 }
             : hovered
-              ? { y: -6, scale: 1.07 }
-              : { y: 0, scale: 1 }
+              ? { y: -6, scale: 1.06, rotate: activeSpec.tiltDeg }
+              : { y: 0, scale: 1, rotate: activeSpec.tiltDeg }
         }
         transition={reducedMotion ? { duration: 0 } : POSE_SPRING}
       >
-        {CHRONO_POSE_LIST.map((pose) => {
-          const isActive = pose.id === activePose;
-          return (
-            <motion.img
-              key={pose.id}
-              src={pose.src}
-              alt={isActive ? pose.alt : ""}
-              aria-hidden={!isActive}
-              loading="eager"
-              decoding="async"
-              draggable={false}
-              initial={false}
-              animate={{
-                opacity: isActive ? 1 : 0,
-                scale: isActive ? 1 : 0.9,
-                rotate: isActive ? pose.tiltDeg : pose.tiltDeg * -1.4,
-              }}
-              transition={
-                reducedMotion
-                  ? { duration: 0 }
-                  : {
-                      opacity: { duration: 0.2, ease: "easeOut" },
-                      scale: POSE_SPRING,
-                      rotate: POSE_SPRING,
-                    }
-              }
-              className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.8)]"
-              style={{ zIndex: isActive ? 2 : 1 }}
-            />
-          );
-        })}
+        <div ref={scope} className="relative h-full w-full origin-bottom">
+          {CHRONO_POSE_LIST.map((pose) => {
+            const isActive = pose.id === activePose;
+            return (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                key={pose.id}
+                src={pose.src}
+                alt={isActive ? pose.alt : ""}
+                aria-hidden={!isActive}
+                loading="eager"
+                decoding="async"
+                draggable={false}
+                className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.8)]"
+                style={{
+                  opacity: isActive ? 1 : 0,
+                  visibility: isActive ? "visible" : "hidden",
+                }}
+              />
+            );
+          })}
+        </div>
       </motion.div>
     </div>
   );
@@ -173,7 +184,6 @@ export function ChronoCompanion() {
 
   const handleExpand = () => {
     playTempadSfx("click", sfxEnabled);
-    setIsHovered(false);
     toggleChronoMinimized();
   };
 
@@ -225,7 +235,7 @@ export function ChronoCompanion() {
       aria-label="CHRONO portfolio guide"
       className="fixed right-3 bottom-3 z-30 flex flex-col items-end sm:right-5 sm:bottom-4"
     >
-      {/* Vintage 1960s comic oval speech bubble above CHRONO's head */}
+      {/* Vintage 1960s comic speech bubble seamlessly joined to curved tail */}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={activeSection}
@@ -239,14 +249,14 @@ export function ChronoCompanion() {
               ? { duration: 0 }
               : { type: "spring", stiffness: 420, damping: 28 }
           }
-          className="relative mb-2 mr-1 max-w-[245px] origin-bottom-right rounded-[46%] border-2 border-[#231510] bg-[#DDD4B8] px-6 py-4 text-center shadow-[0_10px_24px_rgba(0,0,0,0.65)] sm:max-w-[270px]"
+          className="relative mb-3 mr-1 max-w-[245px] origin-bottom-right rounded-[28px] border-2 border-[#231510] bg-[#DDD4B8] px-5 py-3.5 text-center shadow-[0_10px_24px_rgba(0,0,0,0.65)] sm:max-w-[270px]"
         >
           <button
             type="button"
             onClick={handleMinimize}
             data-testid="chrono-minimize-btn"
             aria-label={pickText(chronoCopy.minimizeLabel, locale)}
-            className="absolute -top-2 -right-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-[#231510] bg-[#EE7D26] text-[#14100C] shadow-sm transition-colors hover:bg-[#F3A01E]"
+            className="absolute -top-2.5 -right-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-2 border-[#231510] bg-[#EE7D26] text-[#14100C] shadow-sm transition-colors hover:bg-[#F3A01E]"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -258,20 +268,20 @@ export function ChronoCompanion() {
             {pickText(currentTip, locale)}
           </p>
 
-          {/* Hand-inked comic speech tail pointing down to CHRONO */}
+          {/* Hand-inked comic speech tail overlapping bottom border cleanly (0px gap) */}
           <svg
-            viewBox="0 0 28 20"
-            className="pointer-events-none absolute -bottom-4 right-11 h-5 w-7"
+            viewBox="0 0 32 22"
+            className="pointer-events-none absolute -bottom-[17px] right-12 h-[20px] w-[30px]"
             aria-hidden="true"
           >
             <path
-              d="M 4 0 Q 10 10 2 19 Q 16 12 22 0 Z"
+              d="M 4 2 Q 12 11 4 20 Q 19 14 27 2 Z"
               fill="#DDD4B8"
               stroke="#231510"
               strokeWidth="2.2"
               strokeLinejoin="round"
             />
-            <path d="M 3 0 H 23" stroke="#DDD4B8" strokeWidth="3.5" />
+            <rect x="5.5" y="0" width="19.5" height="3.2" fill="#DDD4B8" />
           </svg>
         </motion.div>
       </AnimatePresence>

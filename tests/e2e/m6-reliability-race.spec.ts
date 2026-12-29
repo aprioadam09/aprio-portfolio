@@ -102,14 +102,39 @@ test.describe("M6 Performance, Race Conditions & Background-Process Reliability"
     );
     expect(overflowAfterClose).not.toBe("hidden");
 
-    // Rapid soundtrack skip before/during YT load
+    // Rapid soundtrack skip before/during YT load + verify popover layout bounds (no volume % overflow, no timestamp %)
     await page.getByTestId("soundtrack-vinyl-btn").click();
+    const popover = page.getByTestId("soundtrack-popover");
+    await expect(popover).toBeVisible();
+    await expect(page.getByTestId("soundtrack-timestamp")).not.toContainText("%");
+    const popBox = await popover.boundingBox();
+    const volBox = await page.getByTestId("soundtrack-vol-value").boundingBox();
+    expect(popBox).not.toBeNull();
+    expect(volBox).not.toBeNull();
+    if (popBox && volBox) {
+      expect(volBox.x + volBox.width).toBeLessThanOrEqual(
+        popBox.x + popBox.width + 0.5,
+      );
+    }
+
     await page.getByTestId("soundtrack-next").click();
     await expect(page.getByTestId("soundtrack-track-title")).toContainText(
       "Purpose Is Glorious",
     );
     await page.getByTestId("soundtrack-next").click();
     await expect(page.getByTestId("soundtrack-track-title")).toContainText("TVA");
+
+    // Verify CHRONO never displays two poses overlapping even immediately after hover -> click
+    const chronoExpand = page.getByTestId("chrono-expand-btn");
+    await chronoExpand.hover();
+    await chronoExpand.click();
+    const visiblePoses = await page.evaluate(() => {
+      const imgs = Array.from(
+        document.querySelectorAll('[data-testid="chrono-sprite-stage"] img'),
+      ) as HTMLImageElement[];
+      return imgs.filter((img) => getComputedStyle(img).opacity !== "0").length;
+    });
+    expect(visiblePoses).toBe(1);
 
     expect(pageErrors).toEqual([]);
   });

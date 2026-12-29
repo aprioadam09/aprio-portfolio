@@ -17,9 +17,9 @@ export interface SoundtrackItem {
 }
 
 export const SOUNDTRACK_LIST: SoundtrackItem[] = [
-  { id: "0KOZ3VbPB0k", title: "TVA", shortTitle: "TVA" },
+  { id: "183tEhupiSQ", title: "TVA", shortTitle: "TVA" },
   {
-    id: "183tEhupiSQ",
+    id: "0KOZ3VbPB0k",
     title: "Purpose Is Glorious",
     shortTitle: "Purpose Is Glorious",
   },

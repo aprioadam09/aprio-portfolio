@@ -47,14 +47,49 @@ test.describe("M5 Live AI Lab Confirmation Gate, RAG Simulator & CHRONO Section 
 
     await page.getByTestId("tempad-close-btn").click();
 
-    // 4. Expand compact CHRONO and verify section tips sync accurately across tall pinned sections
-    await page.getByTestId("chrono-expand-btn").click();
+    // 4. Verify interactive hover pose in compact mode, then expand and verify section poses & tips across pinned sections
+    const expandBtn = page.getByTestId("chrono-expand-btn");
+    await expect(expandBtn).toHaveAttribute("data-pose", "wave");
+    await expandBtn.hover();
+    await expect(expandBtn).toHaveAttribute("data-pose", "hover-float");
+
+    await expandBtn.click();
+    const chronoAside = page.getByTestId("chrono-companion");
     await expect(page.getByTestId("chrono-tip")).toContainText("vinyl");
+
+    // Move cursor off CHRONO so section pose settles, then hover expanded mascot -> hover-float -> restore
+    await page.mouse.move(10, 10);
+    await expect(chronoAside).toHaveAttribute("data-pose", "wave");
+    await page.getByTestId("chrono-mascot-btn").hover();
+    await expect(chronoAside).toHaveAttribute("data-pose", "hover-float");
+    await page.mouse.move(10, 10);
+    await expect(chronoAside).toHaveAttribute("data-pose", "wave");
+
+    await page.locator("#capabilities").scrollIntoViewIfNeeded();
+    await expect(chronoAside).toHaveAttribute("data-pose", "confident");
+
     await page.locator("#timeline").scrollIntoViewIfNeeded();
+    await expect(chronoAside).toHaveAttribute("data-pose", "presenting");
     await expect(page.getByTestId("chrono-tip")).toContainText("Sacred Timeline");
 
+    await page.locator("#archives").scrollIntoViewIfNeeded();
+    await expect(chronoAside).toHaveAttribute("data-pose", "double-thumbs");
+
     await page.locator("#contact").scrollIntoViewIfNeeded();
+    await expect(chronoAside).toHaveAttribute("data-pose", "celebrate");
     await expect(page.getByTestId("chrono-tip")).toContainText("collaborate");
+
+    // Verify every preloaded CHRONO WebP sprite decoded with zero broken images
+    const allPosesLoaded = await page.evaluate(() => {
+      const imgs = Array.from(
+        document.querySelectorAll('[data-testid="chrono-sprite-stage"] img'),
+      ) as HTMLImageElement[];
+      return (
+        imgs.length === 6 &&
+        imgs.every((img) => img.complete && img.naturalWidth > 0)
+      );
+    });
+    expect(allPosesLoaded).toBe(true);
   });
 
   test("renders M5 AI Lab cleanly at 360px mobile with zero horizontal overflow", async ({

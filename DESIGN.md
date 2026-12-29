@@ -74,8 +74,8 @@
   - Hero `APRIO`: stepped hard-cut font scramble with quadratic deceleration over ~2 seconds, settling permanently into 5 distinct fonts, followed by subtle single-letter ambient glitch every 3 to 4 seconds and hover re-scramble.
   - TVA ID Card: GPU-composited 3D perspective tilt on pointer move plus smooth 180-degree Y-axis flip on click/Enter.
   - TemPad OS: crisp scale/fade open and fullscreen maximize transition.
-  - CHRONO: subtle idle float and contextual speech bubble reveal (collapsible).
-- **Reduced Motion:** Under `prefers-reduced-motion: reduce`, skip continuous scramble loops, disable CRT scanline flicker, and use instant state swaps for card flip and modals.
+  - CHRONO: subtle compositor-only idle float plus 6 cel-animated pose states (`wave`, `confident`, `presenting`, `double-thumbs`, `celebrate`, `hover-float`) mapped across `SEC-01` to `SEC-05` and pointer hover/click interactions with spring squash-and-stretch transitions (`public/assets/chrono/*.webp`).
+- **Reduced Motion:** Under `prefers-reduced-motion: reduce`, skip continuous scramble loops, disable CRT scanline flicker, stop CHRONO idle float, and use instant state swaps for card flip, CHRONO poses, and modals.
 
 ## 6. UI Copywriting, Tone & Anti-Clutter Rules
 

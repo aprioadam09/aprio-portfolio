@@ -185,3 +185,27 @@ body {
     animation: none;
   }
 }
+
+@keyframes chrono-idle-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(1.2deg);
+  }
+}
+
+.chrono-float {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chrono-float {
+    animation: chrono-idle-float 3.8s ease-in-out infinite;
+  }
+
+  .chrono-float[data-hovered="true"] {
+    animation-play-state: paused;
+  }
+}

@@ -168,7 +168,7 @@ export function TemPadShell() {
             })}
           </nav>
 
-          <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 sm:p-5">
             {activeApp === "ai-lab" && <AiLabApp />}
             {activeApp === "terminal" && <TerminalApp />}
             {activeApp === "files" && <FilesApp />}

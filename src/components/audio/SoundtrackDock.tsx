@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import {
-  Minus,
   Pause,
   Play,
-  Plus,
   SkipBack,
   SkipForward,
   Volume2,
@@ -14,23 +12,38 @@ import {
 import { useSoundtrack } from "@/context/SoundtrackContext";
 import { cn } from "@/lib/utils";
 
+function formatTimestamp(sec: number): string {
+  if (!Number.isFinite(sec) || sec <= 0) return "00:00";
+  const total = Math.floor(sec);
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
 export function SoundtrackDock() {
   const {
     isPlaying,
+    isBuffering,
     currentTrack,
     volume,
     isMuted,
+    currentTime,
+    duration,
     togglePlay,
     nextTrack,
     prevTrack,
-    volumeUp,
-    volumeDown,
+    setVolumeLevel,
     toggleMute,
+    seekTo,
   } = useSoundtrack();
 
   const [pinnedOpen, setPinnedOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
   const expanded = pinnedOpen || hovered;
+
+  const progressPct =
+    duration > 0 ? Math.min(100, Math.round((currentTime / duration) * 100)) : 0;
+  const effectiveVolume = isMuted ? 0 : volume;
 
   return (
     <aside
@@ -43,13 +56,17 @@ export function SoundtrackDock() {
       {expanded && (
         <div
           data-testid="soundtrack-popover"
-          className="flex w-44 flex-col gap-2 rounded-sm border border-[#EE7D26]/60 bg-[#14100C]/95 p-2.5 shadow-[0_14px_34px_rgba(0,0,0,0.8)] backdrop-blur-xs"
+          className="flex w-52 flex-col gap-2 rounded-sm border border-[#EE7D26]/60 bg-[#14100C]/95 p-3 shadow-[0_14px_34px_rgba(0,0,0,0.8)] backdrop-blur-xs"
         >
           <div className="flex items-center justify-between gap-1.5 border-b border-[#3A2D22] pb-1.5">
             <span
               className={cn(
                 "h-1.5 w-1.5 shrink-0 rounded-full",
-                isPlaying ? "bg-[#34D399]" : "bg-[#EE7D26]",
+                isBuffering
+                  ? "animate-pulse bg-[#F3A01E]"
+                  : isPlaying
+                    ? "bg-[#34D399]"
+                    : "bg-[#B3A38E]",
               )}
             />
             <span
@@ -58,8 +75,33 @@ export function SoundtrackDock() {
             >
               {currentTrack.title}
             </span>
+            <span className="shrink-0 text-[9px] text-[#B3A38E]">
+              {isBuffering ? "LOAD" : isPlaying ? "PLAY" : "IDLE"}
+            </span>
           </div>
 
+          {/* Live Timestamp + Seek Bar */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between tabular-nums text-[9px] text-[#B3A38E]">
+              <span data-testid="soundtrack-timestamp">
+                {`${formatTimestamp(currentTime)} / ${duration > 0 ? formatTimestamp(duration) : "--:--"}`}
+              </span>
+              <span>{`${progressPct}%`}</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={duration > 0 ? Math.floor(duration) : 100}
+              step={1}
+              value={Math.floor(currentTime)}
+              disabled={duration <= 0}
+              onChange={(e) => seekTo(Number(e.target.value))}
+              aria-label="Track progress"
+              className="h-1 w-full cursor-pointer accent-[#EE7D26] disabled:cursor-default disabled:opacity-50"
+            />
+          </div>
+
+          {/* Transport Buttons */}
           <div className="flex items-center justify-between gap-1">
             <button
               type="button"
@@ -97,47 +139,40 @@ export function SoundtrackDock() {
             </button>
           </div>
 
-          <div className="flex items-center justify-between gap-1 border-t border-[#3A2D22] pt-1.5">
+          {/* Volume Slider (Steps of 5) */}
+          <div className="flex items-center gap-2 border-t border-[#3A2D22] pt-1.5">
             <button
               type="button"
               onClick={toggleMute}
               data-testid="soundtrack-mute"
               aria-label={isMuted ? "Unmute soundtrack" : "Mute soundtrack"}
-              className="inline-flex h-6 w-6 items-center justify-center rounded-xs text-[#B3A38E] hover:text-[#EE7D26]"
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-xs text-[#B3A38E] hover:text-[#EE7D26]"
             >
-              {isMuted || volume === 0 ? (
+              {effectiveVolume === 0 ? (
                 <VolumeX className="h-3.5 w-3.5 text-[#E0492B]" aria-hidden="true" />
               ) : (
                 <Volume2 className="h-3.5 w-3.5 text-[#F3A01E]" aria-hidden="true" />
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={volumeDown}
-              data-testid="soundtrack-vol-down"
-              aria-label="Volume down"
-              className="inline-flex h-6 w-6 items-center justify-center rounded-xs border border-[#3A2D22] bg-[#1C1611] text-[#F3EAD9] hover:border-[#EE7D26]"
-            >
-              <Minus className="h-3 w-3" aria-hidden="true" />
-            </button>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={effectiveVolume}
+              onChange={(e) => setVolumeLevel(Number(e.target.value))}
+              data-testid="soundtrack-vol-slider"
+              aria-label="Soundtrack volume"
+              className="h-1.5 flex-1 cursor-pointer accent-[#EE7D26]"
+            />
 
             <span
               data-testid="soundtrack-vol-value"
-              className="w-8 text-center tabular-nums text-[#B3A38E]"
+              className="w-8 shrink-0 text-right tabular-nums text-[#B3A38E]"
             >
-              {isMuted ? "0%" : `${volume}%`}
+              {`${effectiveVolume}%`}
             </span>
-
-            <button
-              type="button"
-              onClick={volumeUp}
-              data-testid="soundtrack-vol-up"
-              aria-label="Volume up"
-              className="inline-flex h-6 w-6 items-center justify-center rounded-xs border border-[#3A2D22] bg-[#1C1611] text-[#F3EAD9] hover:border-[#EE7D26]"
-            >
-              <Plus className="h-3 w-3" aria-hidden="true" />
-            </button>
           </div>
         </div>
       )}
@@ -170,7 +205,11 @@ export function SoundtrackDock() {
         <span
           className={cn(
             "absolute right-0.5 bottom-0.5 h-2.5 w-2.5 rounded-full border border-[#14100C]",
-            isPlaying ? "bg-[#34D399]" : "bg-[#B3A38E]",
+            isBuffering
+              ? "animate-pulse bg-[#F3A01E]"
+              : isPlaying
+                ? "bg-[#34D399]"
+                : "bg-[#B3A38E]",
           )}
         />
       </button>

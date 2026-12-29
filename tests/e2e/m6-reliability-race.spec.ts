@@ -51,10 +51,20 @@ test.describe("M6 Performance, Race Conditions & Background-Process Reliability"
     await page.waitForTimeout(550);
     await page.getByTestId("tempad-nav-ai-lab").click();
 
-    // Preserved completed RAG answer must be visible with zero lost state
+    // Preserved completed RAG answer must be visible in NATURAL mode (no [PROJ-FILE-01] jargon)
     await expect(page.getByTestId("rag-answer-output")).toContainText(
       "MobileNetV2",
     );
+    await expect(page.getByTestId("rag-answer-output")).not.toContainText(
+      "[PROJ-FILE-01]",
+    );
+
+    // Switch to RAG MODE -> inline technical citation & chunk details appear
+    await page.getByTestId("rag-mode-inspect").click();
+    await expect(page.getByTestId("rag-answer-output")).toContainText(
+      "[PROJ-FILE-01]",
+    );
+    await page.getByTestId("rag-mode-natural").click();
 
     // 3. Submit another question and immediately click STOP to test AbortController cancel
     await input.fill("Pertanyaan kedua yang dibatalkan");

@@ -19,8 +19,11 @@ export function AiLabApp() {
   const { activeDemo, setActiveDemo } = useTemPad();
 
   return (
-    <div data-testid="tempad-app-ai-lab" className="space-y-4">
-      <div className="flex flex-wrap gap-2">
+    <div
+      data-testid="tempad-app-ai-lab"
+      className="flex h-full min-h-0 flex-col gap-3"
+    >
+      <div className="flex shrink-0 flex-wrap gap-2">
         {LAB_TABS.map((tab) => {
           const active = tab.id === activeDemo;
           return (
@@ -45,9 +48,11 @@ export function AiLabApp() {
         })}
       </div>
 
-      {activeDemo === "cacnet" && <CacnetDemoPanel />}
-      {activeDemo === "sibi" && <SibiDemoPanel />}
-      {activeDemo === "rag" && <RagDemoPanel />}
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {activeDemo === "cacnet" && <CacnetDemoPanel />}
+        {activeDemo === "sibi" && <SibiDemoPanel />}
+        {activeDemo === "rag" && <RagDemoPanel />}
+      </div>
     </div>
   );
 }

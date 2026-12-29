@@ -7,14 +7,15 @@ test.describe("M4 Project Archive, TemPad OS Core & Dispatch Contact", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
-    // Verify Vinyl Disc Soundtrack Dock expands upward on click with TVA & Purpose Is Glorious
+    // Verify Vinyl Disc Soundtrack Dock expands upward with step-5 slider & live timestamp
     await expect(page.getByTestId("soundtrack-vinyl-btn")).toBeVisible();
     await page.getByTestId("soundtrack-vinyl-btn").click();
     await expect(page.getByTestId("soundtrack-popover")).toBeVisible();
     await expect(page.getByTestId("soundtrack-track-title")).toContainText("TVA");
+    await expect(page.getByTestId("soundtrack-timestamp")).toContainText("00:00");
     await expect(page.getByTestId("soundtrack-vol-value")).toContainText("20%");
-    await page.getByTestId("soundtrack-vol-up").click();
-    await expect(page.getByTestId("soundtrack-vol-value")).toContainText("30%");
+    await page.getByTestId("soundtrack-vol-slider").fill("35");
+    await expect(page.getByTestId("soundtrack-vol-value")).toContainText("35%");
     await page.getByTestId("soundtrack-next").click();
     await expect(page.getByTestId("soundtrack-track-title")).toContainText(
       "Purpose Is Glorious",

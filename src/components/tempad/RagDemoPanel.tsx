@@ -6,6 +6,7 @@ import {
   ChevronUp,
   Database,
   Loader2,
+  MessageSquare,
   Send,
   Square,
   Trash2,
@@ -13,6 +14,8 @@ import {
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
 import { useTemPad } from "@/context/TemPadContext";
 import { cn } from "@/lib/utils";
+
+type RagDisplayMode = "natural" | "rag";
 
 const TEMPLATE_QUESTIONS = {
   en: [
@@ -29,6 +32,15 @@ const TEMPLATE_QUESTIONS = {
   ],
 } as const;
 
+function cleanNaturalText(answer: string, naturalAnswer?: string): string {
+  if (naturalAnswer) return naturalAnswer;
+  return answer
+    .replace(/\s*\[[A-Z0-9_-]+\]/g, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([.,!?;:])/g, "$1")
+    .trim();
+}
+
 export function RagDemoPanel() {
   const { locale } = usePortfolioPreferences();
   const {
@@ -42,6 +54,7 @@ export function RagDemoPanel() {
   } = useTemPad();
 
   const [query, setQuery] = useState("");
+  const [displayMode, setDisplayMode] = useState<RagDisplayMode>("natural");
   const [showSourcesId, setShowSourcesId] = useState<string | null>(null);
   const [pulseSubmit, setPulseSubmit] = useState(false);
   const feedEndRef = useRef<HTMLDivElement | null>(null);
@@ -79,11 +92,12 @@ export function RagDemoPanel() {
   const templates = TEMPLATE_QUESTIONS[locale];
 
   return (
-    <div className="flex h-full min-h-[420px] flex-col gap-3 rounded-sm border border-[#3A2D22] bg-[#14100C] p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3A2D22] pb-2.5">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-sm border border-[#3A2D22] bg-[#14100C] p-4">
+      {/* Pinned Header + Natural / RAG Mode Switch */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#3A2D22] pb-2.5">
         <div>
           <p className="font-mono text-[10px] tracking-widest text-[#EE7D26]">
-            {`LAB-03 // LIVE PORTFOLIO RAG (CV + PROJECTS + TIMELINE)`}
+            {`LAB-03 // PORTFOLIO AI ASSISTANT`}
           </p>
           <h3 className="mt-0.5 font-display text-2xl text-[#F3EAD9]">
             {locale === "id"
@@ -93,10 +107,41 @@ export function RagDemoPanel() {
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-1.5 rounded-xs border border-[#34D399]/40 bg-[#1C1611] px-2.5 py-1 font-mono text-[10px] text-[#34D399]">
-            <Database className="h-3 w-3" aria-hidden="true" />
-            <span>34 INDEXED CHUNKS</span>
-          </span>
+          <div
+            role="group"
+            aria-label="Answer display mode"
+            className="inline-flex rounded-xs border border-[#3A2D22] bg-[#1C1611] p-0.5 font-mono text-[10px]"
+          >
+            <button
+              type="button"
+              data-testid="rag-mode-natural"
+              onClick={() => setDisplayMode("natural")}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-xs px-2 py-1 font-bold transition-colors",
+                displayMode === "natural"
+                  ? "bg-[#EE7D26] text-[#14100C]"
+                  : "text-[#B3A38E] hover:text-[#F3EAD9]",
+              )}
+            >
+              <MessageSquare className="h-3 w-3" aria-hidden="true" />
+              <span>NATURAL</span>
+            </button>
+            <button
+              type="button"
+              data-testid="rag-mode-inspect"
+              onClick={() => setDisplayMode("rag")}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-xs px-2 py-1 font-bold transition-colors",
+                displayMode === "rag"
+                  ? "bg-[#34D399] text-[#14100C]"
+                  : "text-[#B3A38E] hover:text-[#F3EAD9]",
+              )}
+            >
+              <Database className="h-3 w-3" aria-hidden="true" />
+              <span>RAG MODE</span>
+            </button>
+          </div>
+
           {ragHistory.length > 0 && (
             <button
               type="button"
@@ -111,17 +156,17 @@ export function RagDemoPanel() {
         </div>
       </div>
 
-      {/* Chat & Retrieval Feed */}
+      {/* Independently Scrollable Message Feed */}
       <div
         data-testid="rag-answer-output"
-        className="flex-1 space-y-3 overflow-y-auto pr-1"
+        className="my-3 min-h-0 flex-1 space-y-3 overflow-y-auto pr-1"
       >
         {ragHistory.length === 0 && !ragPendingQuestion ? (
           <div className="space-y-3 rounded-xs border border-[#3A2D22] bg-[#1C1611] p-4">
             <p className="text-xs leading-relaxed text-[#B3A38E]">
               {locale === "id"
-                ? "Asisten RAG ini mengindeks seluruh CV, 13 pengalaman Sacred Timeline, 11 project, 32 tech stack, dan 6 sertifikat Aprio. Pilih pertanyaan cepat di bawah atau ketik pertanyaanmu sendiri."
-                : "This RAG assistant indexes Aprio's full CV, 13 Sacred Timeline milestones, 11 projects, 32 tech tools, and 6 certificates. Pick a starter question below or ask anything."}
+                ? "Tanyakan apa saja tentang pengalaman, skripsi, project, atau keahlian Aprio. Aktifkan RAG MODE di kanan atas jika ingin melihat sumber chunks & skor retrieval-nya."
+                : "Ask anything about Aprio's experience, thesis, projects, or skills. Switch to RAG MODE above anytime to inspect retrieved chunks and similarity scores."}
             </p>
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
               {templates.map((tpl) => (
@@ -140,79 +185,92 @@ export function RagDemoPanel() {
           <>
             {ragHistory.map((turn) => {
               const expanded = showSourcesId === turn.id;
+              const renderedAnswer =
+                displayMode === "natural"
+                  ? cleanNaturalText(
+                      turn.response.answer,
+                      turn.response.naturalAnswer,
+                    )
+                  : turn.response.answer;
+
               return (
                 <div key={turn.id} className="space-y-2">
                   <div className="ml-auto max-w-[85%] rounded-xs border border-[#EE7D26]/50 bg-[#261E17] px-3 py-2 font-mono text-xs text-[#F3EAD9]">
                     {turn.question}
                   </div>
 
-                  <div className="rounded-xs border border-[#34D399]/35 bg-[#1C1611] p-3">
-                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
-                      <span className="font-bold text-[#34D399]">
-                        {turn.response.mode === "gemini-rag"
-                          ? `GEMINI RAG // ${turn.response.model.toUpperCase()}`
-                          : "LOCAL RETRIEVAL // GROUNDED EXTRACT"}
-                      </span>
-                      <span className="tabular-nums text-[#B3A38E]">
-                        {`retrieve ${turn.response.retrievalMs}ms${turn.response.generationMs ? ` · gen ${turn.response.generationMs}ms` : ""}`}
-                      </span>
-                    </div>
+                  <div className="rounded-xs border border-[#3A2D22] bg-[#1C1611] p-3">
+                    {displayMode === "rag" && (
+                      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+                        <span className="font-bold text-[#34D399]">
+                          {turn.response.mode === "gemini-rag"
+                            ? `GEMINI RAG // ${turn.response.model.toUpperCase()}`
+                            : "LOCAL RETRIEVAL // GROUNDED EXTRACT"}
+                        </span>
+                        <span className="tabular-nums text-[#B3A38E]">
+                          {`retrieve ${turn.response.retrievalMs}ms${turn.response.generationMs ? ` · gen ${turn.response.generationMs}ms` : ""}`}
+                        </span>
+                      </div>
+                    )}
 
                     <p className="whitespace-pre-line text-xs leading-relaxed text-[#F3EAD9]">
-                      {turn.response.answer}
+                      {renderedAnswer}
                     </p>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowSourcesId(expanded ? null : turn.id)
-                      }
-                      className="mt-2.5 inline-flex items-center gap-1 font-mono text-[10px] text-[#F3A01E] hover:underline"
-                    >
-                      {expanded ? (
-                        <ChevronUp className="h-3 w-3" aria-hidden="true" />
-                      ) : (
-                        <ChevronDown className="h-3 w-3" aria-hidden="true" />
-                      )}
-                      <span>
-                        {expanded
-                          ? locale === "id"
-                            ? "Sembunyikan Sumber Chunks"
-                            : "Hide Retrieved Chunks"
-                          : locale === "id"
-                            ? `Lihat ${turn.response.chunks.length} Sumber Chunks`
-                            : `Inspect ${turn.response.chunks.length} Retrieved Chunks`}
-                      </span>
-                    </button>
+                    {displayMode === "rag" && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowSourcesId(expanded ? null : turn.id)
+                          }
+                          className="mt-2.5 inline-flex items-center gap-1 font-mono text-[10px] text-[#F3A01E] hover:underline"
+                        >
+                          {expanded ? (
+                            <ChevronUp className="h-3 w-3" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3 w-3" aria-hidden="true" />
+                          )}
+                          <span>
+                            {expanded
+                              ? locale === "id"
+                                ? "Sembunyikan Sumber Chunks"
+                                : "Hide Retrieved Chunks"
+                              : locale === "id"
+                                ? `Lihat ${turn.response.chunks.length} Sumber Chunks`
+                                : `Inspect ${turn.response.chunks.length} Retrieved Chunks`}
+                          </span>
+                        </button>
 
-                    {expanded && (
-                      <div className="mt-2 space-y-1.5 border-t border-[#3A2D22] pt-2">
-                        {turn.response.chunks.map((chunk) => (
-                          <div
-                            key={chunk.chunkId}
-                            className="rounded-xs border border-[#3A2D22] bg-[#14100C] p-2"
-                          >
-                            <div className="flex items-center justify-between font-mono text-[10px]">
-                              <span className="font-bold text-[#EE7D26]">
-                                {`[${chunk.chunkId}] ${chunk.source}`}
-                              </span>
-                              <span className="tabular-nums text-[#34D399]">
-                                {`score ${chunk.score.toFixed(2)}`}
-                              </span>
-                            </div>
-                            <p className="mt-0.5 line-clamp-2 text-[11px] text-[#B3A38E]">
-                              {chunk.text}
-                            </p>
+                        {expanded && (
+                          <div className="mt-2 space-y-1.5 border-t border-[#3A2D22] pt-2">
+                            {turn.response.chunks.map((chunk) => (
+                              <div
+                                key={chunk.chunkId}
+                                className="rounded-xs border border-[#3A2D22] bg-[#14100C] p-2"
+                              >
+                                <div className="flex items-center justify-between font-mono text-[10px]">
+                                  <span className="font-bold text-[#EE7D26]">
+                                    {`[${chunk.chunkId}] ${chunk.source}`}
+                                  </span>
+                                  <span className="tabular-nums text-[#34D399]">
+                                    {`score ${chunk.score.toFixed(2)}`}
+                                  </span>
+                                </div>
+                                <p className="mt-0.5 line-clamp-2 text-[11px] text-[#B3A38E]">
+                                  {chunk.text}
+                                </p>
+                              </div>
+                            ))}
                           </div>
-                        ))}
-                      </div>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>
               );
             })}
 
-            {/* Optimistic User Bubble + Animated Retrieval Pulse while loading */}
             {ragPendingQuestion && (
               <div data-testid="rag-loading-state" className="space-y-2">
                 <div className="ml-auto max-w-[85%] rounded-xs border border-[#EE7D26] bg-[#261E17] px-3 py-2 font-mono text-xs text-[#F3EAD9] shadow-[0_0_16px_rgba(238,125,38,0.2)]">
@@ -225,9 +283,13 @@ export function RagDemoPanel() {
                       aria-hidden="true"
                     />
                     <span className="animate-pulse">
-                      {locale === "id"
-                        ? "Mencari chunks CV & merangkai jawaban..."
-                        : "Retrieving CV chunks & synthesizing answer..."}
+                      {displayMode === "rag"
+                        ? locale === "id"
+                          ? "Mencari chunks CV & merangkai jawaban..."
+                          : "Retrieving CV chunks & synthesizing answer..."
+                        : locale === "id"
+                          ? "Sedang mengetik jawaban..."
+                          : "Thinking..."}
                     </span>
                   </div>
                   <button
@@ -253,13 +315,13 @@ export function RagDemoPanel() {
         <div ref={feedEndRef} />
       </div>
 
-      {/* Question Input Bar with Tactile Submit/Enter Feedback */}
+      {/* Permanently Pinned Chat Input Bar */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           triggerSubmit(query);
         }}
-        className="flex gap-2 border-t border-[#3A2D22] pt-2.5"
+        className="flex shrink-0 gap-2 border-t border-[#3A2D22] pt-2.5"
       >
         <input
           type="text"

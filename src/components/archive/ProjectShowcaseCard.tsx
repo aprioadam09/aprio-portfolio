@@ -27,7 +27,7 @@ export function ProjectShowcaseCard({
     <li className="w-[86vw] shrink-0 snap-start sm:w-[78vw] lg:w-[min(74vw,900px)]">
       <article
         data-testid={`project-card-${project.id}`}
-        className="grid h-full grid-cols-1 gap-5 rounded-sm border border-[#3A2D22] bg-[#1C1611] p-5 transition-colors hover:border-[#EE7D26]/70 lg:grid-cols-[1.05fr_0.95fr] lg:p-6"
+        className="grid h-full grid-cols-1 gap-5 rounded-sm border border-[#3A2D22] bg-[#1C1611] p-5 transition-colors hover:border-[#EE7D26]/70 lg:h-[420px] lg:grid-cols-[1.05fr_0.95fr] lg:p-6"
       >
         <ProjectVisualStage
           project={project}
@@ -57,7 +57,7 @@ export function ProjectShowcaseCard({
               {pickText(project.title, locale)}
             </h3>
 
-            <p className="mt-2.5 text-sm leading-relaxed text-[#B3A38E]">
+            <p className="mt-2.5 line-clamp-4 text-sm leading-relaxed text-[#B3A38E]">
               {pickText(project.summary, locale)}
             </p>
 

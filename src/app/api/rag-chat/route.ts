@@ -24,6 +24,14 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+function stripTechnicalCitations(text: string): string {
+  return text
+    .replace(/\s*\[[A-Z0-9_-]+\]/g, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([.,!?;:])/g, "$1")
+    .trim();
+}
+
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
@@ -48,8 +56,15 @@ export async function POST(request: Request) {
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey || request.signal.aborted) {
+      const rawFallback = buildExtractiveFallbackAnswer(chunks, locale);
       return NextResponse.json({
-        answer: buildExtractiveFallbackAnswer(chunks, locale),
+        answer: rawFallback,
+        naturalAnswer: stripTechnicalCitations(
+          rawFallback.replace(
+            /^(Ringkasan dari arsip terindeks \(mode ekstraktif lokal\):|Grounded summary from indexed archive \(local extractive mode\):)\s*/i,
+            "",
+          ),
+        ),
         mode: "extractive-fallback",
         model: "local-extractive",
         totalChunks,
@@ -64,13 +79,13 @@ export async function POST(request: Request) {
       .join("\n\n");
 
     const systemInstruction = [
-      "You are the official RAG portfolio assistant for Aprio Adam Triansyah.",
+      "You are the official portfolio assistant for Aprio Adam Triansyah.",
       "Answer strictly using ONLY the retrieved context chunks provided below.",
-      "Reply naturally in the same language as the user's question (Indonesian or English).",
-      "Cite supporting chunk IDs inline like [WORK-INFOMEDIA-INTERN] or [PROJ-FILE-01].",
-      "Keep answers concise (2 to 4 clear sentences or short bullet points), factual, and helpful for recruiters.",
+      "Reply in warm, natural, clear everyday language matching the user's language (natural Indonesian or natural English).",
+      "Write naturally for human recruiters without technical database jargon, and place supporting chunk IDs cleanly at the end of relevant sentences like [WORK-INFOMEDIA-INTERN].",
+      "Keep answers concise (2 to 4 clear sentences or short bullet points), factual, and helpful.",
       "Never invent facts, client names, or numbers not present in the context, and strictly respect NDA for Infomedia projects.",
-      "If the answer is not in the retrieved chunks, say so clearly and suggest what they can ask about Aprio.",
+      "If the answer is not in the retrieved chunks, politely say so and suggest asking about Aprio's experience, projects, skills, or education.",
     ].join(" ");
 
     const tGen0 = performance.now();
@@ -92,6 +107,7 @@ export async function POST(request: Request) {
       if (text) {
         return NextResponse.json({
           answer: text,
+          naturalAnswer: stripTechnicalCitations(text),
           mode: "gemini-rag",
           model: GEMINI_MODEL,
           totalChunks,
@@ -104,8 +120,15 @@ export async function POST(request: Request) {
       // Graceful fallback if Gemini API quota/network/timeout triggers
     }
 
+    const rawFallback = buildExtractiveFallbackAnswer(chunks, locale);
     return NextResponse.json({
-      answer: buildExtractiveFallbackAnswer(chunks, locale),
+      answer: rawFallback,
+      naturalAnswer: stripTechnicalCitations(
+        rawFallback.replace(
+          /^(Ringkasan dari arsip terindeks \(mode ekstraktif lokal\):|Grounded summary from indexed archive \(local extractive mode\):)\s*/i,
+          "",
+        ),
+      ),
       mode: "extractive-fallback",
       model: "local-extractive",
       totalChunks,

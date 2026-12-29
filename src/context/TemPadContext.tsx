@@ -19,6 +19,7 @@ export type AiLabDemoId = "cacnet" | "sibi" | "rag";
 
 export interface RagApiResponse {
   answer: string;
+  naturalAnswer?: string;
   mode: "gemini-rag" | "extractive-fallback";
   model: string;
   totalChunks: number;

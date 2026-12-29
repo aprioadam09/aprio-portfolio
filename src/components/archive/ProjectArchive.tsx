@@ -100,8 +100,19 @@ export function ProjectArchive() {
   const handleCategoryChange = (cat: "all" | ProjectCategory) => {
     setActiveCategory(cat);
     setActiveIndex(0);
-    if (viewportRef.current && !usePinnedScroll) {
+    if (usePinnedScroll && wrapperRef.current) {
+      const top = wrapperRef.current.getBoundingClientRect().top + window.scrollY - 64;
+      window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
+    } else if (viewportRef.current) {
       viewportRef.current.scrollTo({ left: 0, behavior: "smooth" });
+    }
+  };
+
+  // Adaptive touchpad left/right horizontal scroll translated smoothly into pinned track glide
+  const handleAdaptiveWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    if (!usePinnedScroll) return;
+    if (Math.abs(event.deltaX) > Math.abs(event.deltaY) && Math.abs(event.deltaX) > 2) {
+      window.scrollBy({ top: event.deltaX * 1.25, behavior: "instant" });
     }
   };
 
@@ -134,8 +145,9 @@ export function ProjectArchive() {
     if (demoId) openTemPad("ai-lab", demoId);
   };
 
+  // Keep constant pinned height on desktop so switching categories never jumps to SEC-05
   const wrapperHeight = usePinnedScroll
-    ? `${Math.max(180, visibleItems.length * 62)}vh`
+    ? `${Math.max(220, visibleItems.length * 62)}vh`
     : undefined;
 
   return (
@@ -146,11 +158,12 @@ export function ProjectArchive() {
       className="relative scroll-mt-16 border-b border-[#3A2D22] bg-[#14100C]"
     >
       <div
+        onWheel={handleAdaptiveWheel}
         className={cn(
           "flex flex-col justify-center",
           usePinnedScroll
             ? "sticky top-16 h-[calc(100dvh-4rem)] overflow-hidden"
-            : "py-12",
+            : "min-h-[calc(100dvh-4rem)] py-12",
         )}
       >
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">

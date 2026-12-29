@@ -32,6 +32,9 @@ interface YTPlayerInstance {
   setVolume: (vol: number) => void;
   mute: () => void;
   unMute: () => void;
+  getCurrentTime: () => number;
+  getDuration: () => number;
+  seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   destroy: () => void;
 }
 
@@ -60,26 +63,39 @@ declare global {
 
 interface SoundtrackContextValue {
   isPlaying: boolean;
+  isBuffering: boolean;
   trackIndex: number;
   currentTrack: SoundtrackItem;
   volume: number;
   isMuted: boolean;
+  currentTime: number;
+  duration: number;
   togglePlay: () => void;
   nextTrack: () => void;
   prevTrack: () => void;
   selectTrack: (index: number) => void;
+  setVolumeLevel: (nextVolume: number) => void;
   volumeUp: () => void;
   volumeDown: () => void;
   toggleMute: () => void;
+  seekTo: (seconds: number) => void;
 }
 
 const SoundtrackContext = createContext<SoundtrackContextValue | null>(null);
 
+function clampVolumeStep5(val: number): number {
+  const clamped = Math.max(0, Math.min(100, val));
+  return Math.round(clamped / 5) * 5;
+}
+
 export function SoundtrackProvider({ children }: { children: ReactNode }) {
   const [trackIndex, setTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
   const [volume, setVolume] = useState(20);
   const [isMuted, setIsMuted] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
 
   const playerRef = useRef<YTPlayerInstance | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -105,6 +121,25 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
     }
   }, [isMuted]);
 
+  // Poll live playback timestamp only when playing & tab visible
+  useEffect(() => {
+    if (!isPlaying) return;
+    const syncTime = () => {
+      if (document.hidden || !readyRef.current || !playerRef.current) return;
+      try {
+        const t = playerRef.current.getCurrentTime?.() ?? 0;
+        const d = playerRef.current.getDuration?.() ?? 0;
+        if (Number.isFinite(t)) setCurrentTime(t);
+        if (Number.isFinite(d) && d > 0) setDuration(d);
+      } catch {
+        // Ignore transient YT API read errors
+      }
+    };
+    syncTime();
+    const timer = window.setInterval(syncTime, 500);
+    return () => window.clearInterval(timer);
+  }, [isPlaying, trackIndex]);
+
   const ensurePlayer = useCallback((playWhenReady: boolean) => {
     if (playWhenReady && !userPausedRef.current) {
       desiredPlayingRef.current = true;
@@ -113,7 +148,8 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
 
     const init = () => {
       if (playerRef.current || !hostRef.current || !window.YT?.Player) return;
-      const initialTrack = SOUNDTRACK_LIST[desiredTrackIndexRef.current] ?? SOUNDTRACK_LIST[0];
+      const initialTrack =
+        SOUNDTRACK_LIST[desiredTrackIndexRef.current] ?? SOUNDTRACK_LIST[0];
 
       playerRef.current = new window.YT.Player(hostRef.current, {
         height: "1",
@@ -133,22 +169,25 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
             event.target.setVolume(volumeRef.current);
             if (isMutedRef.current) event.target.mute();
 
-            // Sync latest requested track if user skipped before YT script finished loading
             const latestTrack = SOUNDTRACK_LIST[desiredTrackIndexRef.current];
             if (latestTrack && latestTrack.id !== initialTrack.id) {
               event.target.loadVideoById(latestTrack.id);
             }
 
             if (desiredPlayingRef.current && !userPausedRef.current) {
+              setIsBuffering(true);
               event.target.playVideo();
               setIsPlaying(true);
             } else {
               event.target.pauseVideo();
               setIsPlaying(false);
+              setIsBuffering(false);
             }
           },
           onStateChange: (event) => {
+            // 0 = ended, 1 = playing, 2 = paused, 3 = buffering
             if (event.data === 0) {
+              setCurrentTime(0);
               setTrackIndex((prev) => {
                 const next = (prev + 1) % SOUNDTRACK_LIST.length;
                 desiredTrackIndexRef.current = next;
@@ -157,8 +196,14 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
               });
             } else if (event.data === 1) {
               setIsPlaying(true);
+              setIsBuffering(false);
+              const d = playerRef.current?.getDuration?.() ?? 0;
+              if (Number.isFinite(d) && d > 0) setDuration(d);
             } else if (event.data === 2) {
               setIsPlaying(false);
+              setIsBuffering(false);
+            } else if (event.data === 3) {
+              setIsBuffering(true);
             }
           },
         },
@@ -188,6 +233,7 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const startOnFirstGesture = () => {
       if (userPausedRef.current) return;
+      setIsBuffering(true);
       ensurePlayer(true);
       if (readyRef.current && playerRef.current) {
         playerRef.current.playVideo();
@@ -205,7 +251,6 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
     };
   }, [ensurePlayer]);
 
-  // Clean up YT player instance on provider unmount
   useEffect(() => {
     return () => {
       if (playerRef.current) {
@@ -226,9 +271,11 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
         userPausedRef.current = true;
         desiredPlayingRef.current = false;
         setIsPlaying(false);
+        setIsBuffering(false);
       } else {
         userPausedRef.current = false;
         desiredPlayingRef.current = true;
+        setIsBuffering(true);
         ensurePlayer(true);
         setIsPlaying(true);
       }
@@ -239,9 +286,11 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
       desiredPlayingRef.current = false;
       playerRef.current.pauseVideo();
       setIsPlaying(false);
+      setIsBuffering(false);
     } else {
       userPausedRef.current = false;
       desiredPlayingRef.current = true;
+      setIsBuffering(true);
       playerRef.current.playVideo();
       setIsPlaying(true);
     }
@@ -254,8 +303,11 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
         SOUNDTRACK_LIST.length;
       desiredTrackIndexRef.current = normalized;
       setTrackIndex(normalized);
+      setCurrentTime(0);
+      setDuration(0);
       userPausedRef.current = false;
       desiredPlayingRef.current = true;
+      setIsBuffering(true);
 
       if (!playerRef.current) {
         ensurePlayer(true);
@@ -279,34 +331,52 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
     selectTrack(desiredTrackIndexRef.current - 1);
   }, [selectTrack]);
 
+  const setVolumeLevel = useCallback((nextVolume: number) => {
+    const snapped = clampVolumeStep5(nextVolume);
+    setVolume(snapped);
+    if (snapped > 0) setIsMuted(false);
+  }, []);
+
   const volumeUp = useCallback(() => {
     setIsMuted(false);
-    setVolume((v) => Math.min(100, v + 10));
+    setVolume((v) => clampVolumeStep5(v + 5));
   }, []);
 
   const volumeDown = useCallback(() => {
-    setVolume((v) => Math.max(0, v - 10));
+    setVolume((v) => clampVolumeStep5(v - 5));
   }, []);
 
   const toggleMute = useCallback(() => {
     setIsMuted((m) => !m);
   }, []);
 
+  const seekTo = useCallback((seconds: number) => {
+    setCurrentTime(seconds);
+    if (readyRef.current && playerRef.current) {
+      playerRef.current.seekTo(seconds, true);
+    }
+  }, []);
+
   return (
     <SoundtrackContext.Provider
       value={{
         isPlaying,
+        isBuffering,
         trackIndex,
         currentTrack: SOUNDTRACK_LIST[trackIndex],
         volume,
         isMuted,
+        currentTime,
+        duration,
         togglePlay,
         nextTrack,
         prevTrack,
         selectTrack,
+        setVolumeLevel,
         volumeUp,
         volumeDown,
         toggleMute,
+        seekTo,
       }}
     >
       {children}

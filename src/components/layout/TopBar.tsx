@@ -40,6 +40,23 @@ export function TopBar() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [tempadOpen, openTemPad, toggleTemPad]);
 
+  const jumpToSection = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    sectionId: string,
+  ) => {
+    event.preventDefault();
+    setMobileOpen(false);
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+    const top = Math.max(
+      0,
+      target.getBoundingClientRect().top + window.scrollY - 64,
+    );
+    // Instant teleport avoids scrubbing through intermediate pinned horizontal tracks (SEC-03 / SEC-04)
+    window.scrollTo({ top, behavior: "instant" });
+    window.history.replaceState(null, "", `#${sectionId}`);
+  };
+
   return (
     <>
       <a
@@ -53,6 +70,7 @@ export function TopBar() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <a
             href="#dossier"
+            onClick={(e) => jumpToSection(e, "dossier")}
             className="flex shrink-0 items-center py-1"
             aria-label={pickText(shellCopy.brandTitle, locale)}
           >
@@ -67,6 +85,7 @@ export function TopBar() {
               <a
                 key={item.id}
                 href={`#${item.id}`}
+                onClick={(e) => jumpToSection(e, item.id)}
                 className="flex items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 py-2 font-mono text-xs tracking-wider text-[#B3A38E] transition-colors hover:bg-[#261E17] hover:text-[#F3EAD9]"
               >
                 <span className="text-[#EE7D26]">{item.code}</span>
@@ -131,7 +150,7 @@ export function TopBar() {
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={(e) => jumpToSection(e, item.id)}
                   className="flex min-h-11 items-center gap-2 rounded-sm px-3 font-mono text-sm tracking-wider text-[#F3EAD9] hover:bg-[#261E17]"
                 >
                   <span className="text-[#EE7D26]">{item.code}</span>

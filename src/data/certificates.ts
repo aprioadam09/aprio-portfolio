@@ -13,6 +13,19 @@ export interface CertificateRecord {
 
 export const certificateRecords: CertificateRecord[] = [
   {
+    id: "iais-ropi-2nd-place",
+    title: "2nd Place Winner: AI-Driven Bot Competition (ROPI)",
+    issuer: "IAIS & Sari Teknologi",
+    date: "Oct 2024",
+    category: "COMPETITION AWARD",
+    filePath: "/certificates/iais-ropi-2nd-place.pdf",
+    fileType: "pdf",
+    summary: {
+      en: "Awarded 2nd Place at AI & Robotic Innovation Expo 2024 for deploying a multi-task facial attribute CNN on the autonomous ROPI mall robot.",
+      id: "Meraih Juara 2 di AI & Robotic Innovation Expo 2024 atas deployment model CNN multi-tugas klasifikasi atribut wajah pada robot otonom ROPI.",
+    },
+  },
+  {
     id: "deeplearning-ai-python",
     title: "AI Python for Beginners",
     issuer: "DeepLearning.AI",

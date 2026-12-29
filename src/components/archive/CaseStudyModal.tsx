@@ -1,17 +1,29 @@
 "use client";
 
-import { useEffect } from "react";
-import { ExternalLink, Lock, Terminal, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Database,
+  ExternalLink,
+  Gamepad2,
+  Globe,
+  Lock,
+  Terminal,
+  X,
+} from "lucide-react";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
 import { useTemPad, type AiLabDemoId } from "@/context/TemPadContext";
 import { pickText } from "@/data/i18n";
 import { archiveCopy } from "@/data/projects";
 import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
+import { cn } from "@/lib/utils";
 import type { ProjectArchiveItem } from "@/types/portfolio";
 
 interface CaseStudyModalProps {
   project: ProjectArchiveItem | null;
   onClose: () => void;
+  onOpenPacman?: () => void;
 }
 
 function demoIdForProject(project: ProjectArchiveItem): AiLabDemoId | null {
@@ -21,24 +33,43 @@ function demoIdForProject(project: ProjectArchiveItem): AiLabDemoId | null {
   return null;
 }
 
-export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
+export function CaseStudyModal({
+  project,
+  onClose,
+  onOpenPacman,
+}: CaseStudyModalProps) {
   const { locale } = usePortfolioPreferences();
   const { openTemPad } = useTemPad();
+  const [slideIdx, setSlideIdx] = useState(0);
 
   useBodyScrollLock(Boolean(project));
 
   useEffect(() => {
+    setSlideIdx(0);
+  }, [project?.id]);
+
+  const gallery = !project?.confidential ? (project?.gallery ?? []) : [];
+  const totalSlides = gallery.length;
+
+  useEffect(() => {
     if (!project) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+      } else if (event.key === "ArrowLeft" && totalSlides > 1) {
+        setSlideIdx((i) => (i - 1 + totalSlides) % totalSlides);
+      } else if (event.key === "ArrowRight" && totalSlides > 1) {
+        setSlideIdx((i) => (i + 1) % totalSlides);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [project, onClose]);
+  }, [project, onClose, totalSlides]);
 
   if (!project) return null;
 
   const demoId = demoIdForProject(project);
+  const currentSlide = gallery[slideIdx] ?? gallery[0];
 
   return (
     <div
@@ -51,7 +82,7 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
     >
       <div
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[85dvh] w-full max-w-2xl overflow-y-auto rounded-lg border-2 border-[#EE7D26] bg-[#1C1611] p-6 shadow-2xl"
+        className="max-h-[88dvh] w-full max-w-2xl overflow-y-auto rounded-lg border-2 border-[#EE7D26] bg-[#1C1611] p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#3A2D22] pb-4">
           <div>
@@ -84,6 +115,85 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
+
+        {/* Interactive Multi-Photo Project Gallery (Non-NDA projects) */}
+        {currentSlide && (
+          <div data-testid="case-study-gallery" className="mt-4">
+            <div className="mb-1.5 flex items-center justify-between font-mono text-[10px]">
+              <span className="font-bold tracking-[0.16em] text-[#EE7D26]">
+                {pickText(archiveCopy.galleryHeading, locale)}
+              </span>
+              {totalSlides > 1 && (
+                <span className="tabular-nums text-[#B3A38E]">
+                  {`${String(slideIdx + 1).padStart(2, "0")} / ${String(totalSlides).padStart(2, "0")}`}
+                </span>
+              )}
+            </div>
+
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-sm border border-[#3A2D22] bg-[#111520]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={currentSlide.src}
+                alt={pickText(currentSlide.caption, locale)}
+                className="h-full w-full object-contain"
+              />
+              {totalSlides > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous photo"
+                    data-testid="gallery-prev"
+                    onClick={() =>
+                      setSlideIdx((i) => (i - 1 + totalSlides) % totalSlides)
+                    }
+                    className="absolute top-1/2 left-2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#3A2D22] bg-[#14100C]/85 text-[#F3EAD9] hover:border-[#EE7D26]"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next photo"
+                    data-testid="gallery-next"
+                    onClick={() => setSlideIdx((i) => (i + 1) % totalSlides)}
+                    className="absolute top-1/2 right-2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#3A2D22] bg-[#14100C]/85 text-[#F3EAD9] hover:border-[#EE7D26]"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            <p className="mt-1.5 font-mono text-[11px] leading-snug text-[#B3A38E]">
+              {pickText(currentSlide.caption, locale)}
+            </p>
+
+            {totalSlides > 1 && (
+              <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+                {gallery.map((img, i) => (
+                  <button
+                    key={img.src}
+                    type="button"
+                    onClick={() => setSlideIdx(i)}
+                    aria-label={`Photo ${i + 1}`}
+                    className={cn(
+                      "h-12 w-20 shrink-0 overflow-hidden rounded-xs border transition-colors",
+                      i === slideIdx
+                        ? "border-[#EE7D26] ring-1 ring-[#EE7D26]"
+                        : "border-[#3A2D22] opacity-65 hover:opacity-100",
+                    )}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={img.src}
+                      alt=""
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         <p className="mt-4 text-sm leading-relaxed text-[#F3EAD9]">
           {pickText(project.summary, locale)}
@@ -141,6 +251,54 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
               <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{pickText(archiveCopy.launchDemo, locale)}</span>
             </button>
+          )}
+          {project.demoType === "playable-pacman" && onOpenPacman && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenPacman();
+              }}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-sm bg-[#EE7D26] px-4 font-mono text-xs font-bold tracking-wider text-[#14100C] hover:bg-[#F3A01E]"
+            >
+              <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{pickText(archiveCopy.playGame, locale)}</span>
+            </button>
+          )}
+          {project.demoType === "terminal-socket" && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                openTemPad("terminal", undefined, "socket Indonesia");
+              }}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-sm bg-[#EE7D26] px-4 font-mono text-xs font-bold tracking-wider text-[#14100C] hover:bg-[#F3A01E]"
+            >
+              <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{pickText(archiveCopy.runTerminal, locale)}</span>
+            </button>
+          )}
+          {project.demoUrl && (
+            <a
+              href={project.demoUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-sm bg-[#EE7D26] px-4 font-mono text-xs font-bold tracking-wider text-[#14100C] hover:bg-[#F3A01E]"
+            >
+              <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{pickText(archiveCopy.openLiveSite, locale)}</span>
+            </a>
+          )}
+          {project.datasetUrl && (
+            <a
+              href={project.datasetUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-sm border border-[#34D399]/60 bg-[#14100C] px-4 font-mono text-xs font-bold text-[#34D399] hover:border-[#34D399]"
+            >
+              <Database className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{pickText(archiveCopy.viewDataset, locale)}</span>
+            </a>
           )}
           {project.repoUrl && (
             <a

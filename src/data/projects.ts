@@ -1,7 +1,9 @@
+import { PROJECT_GALLERIES } from "@/data/projectGalleries";
 import type {
   LocalizedText,
   ProjectArchiveItem,
   ProjectCategory,
+  ProjectSortMode,
 } from "@/types/portfolio";
 
 export const archiveCopy = {
@@ -18,9 +20,18 @@ export const archiveCopy = {
     { id: "creative", label: { en: "CREATIVE", id: "KREATIF" } },
   ] as { id: "all" | ProjectCategory; label: LocalizedText }[],
   launchDemo: { en: "Launch Live Demo", id: "Coba Live Demo" },
+  playGame: { en: "Play Demo", id: "Mainkan Demo" },
+  runTerminal: { en: "Run CLI Demo", id: "Coba di Terminal" },
   readCaseStudy: { en: "Read Case Study", id: "Lihat Detail" },
   openLiveSite: { en: "Open Live Site", id: "Buka Website" },
+  viewDataset: { en: "Kaggle Dataset", id: "Dataset Kaggle" },
   viewCode: { en: "GitHub", id: "GitHub" },
+  galleryHeading: { en: "PROJECT GALLERY", id: "GALERI PROYEK" },
+  sortModes: [
+    { id: "featured", label: { en: "FEATURED", id: "UNGGULAN" } },
+    { id: "newest", label: { en: "NEWEST", id: "TERBARU" } },
+    { id: "alpha", label: { en: "A-Z", id: "A-Z" } },
+  ] as { id: ProjectSortMode; label: LocalizedText }[],
   confidentialBadge: { en: "CONFIDENTIAL NDA", id: "INTERNAL NDA" },
   liveBadge: { en: "CLIENT-SIDE AI", id: "LIVE DI BROWSER" },
   modalClose: { en: "Close Detail", id: "Tutup" },
@@ -91,7 +102,7 @@ export const tempadCopy = {
   ] as const,
 } as const;
 
-export const projectArchiveItems: ProjectArchiveItem[] = [
+const rawProjectArchiveItems: ProjectArchiveItem[] = [
   {
     id: "cacnet-edge",
     fileCode: "FILE-01",
@@ -120,6 +131,7 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoUrl: null,
     repoUrl: "https://github.com/aprioadam09/CACNet-Modification",
     thumbnailSrc: "/projects/cacnet-edge.webp",
+    sortDate: "2026-07",
     confidential: false,
     metrics: [
       { label: { en: "Best Model", id: "Model Terbaik" }, value: "10.35 MB" },
@@ -153,7 +165,10 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoType: "mediapipe-sibi",
     demoUrl: null,
     repoUrl: "https://github.com/yukidamanik19/SIBI-Detector",
+    datasetUrl:
+      "https://www.kaggle.com/datasets/aprioadam/sibi-sistem-isyarat-bahasa-indonesia/data",
     thumbnailSrc: "/projects/sibi-detector.webp",
+    sortDate: "2025-06",
     confidential: false,
     metrics: [
       { label: { en: "Task Bundle", id: "Ukuran Model" }, value: "8.08 MB" },
@@ -187,6 +202,7 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoType: "rag-simulator",
     demoUrl: null,
     repoUrl: "https://github.com/aprioadam09/local-rag-platform",
+    sortDate: "2026-07",
     confidential: false,
     metrics: [
       { label: { en: "Embedding", id: "Embedding" }, value: "768-dim" },
@@ -220,6 +236,7 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoType: "case-study-confidential",
     demoUrl: null,
     repoUrl: null,
+    sortDate: "2026-09",
     confidential: true,
     metrics: [
       { label: { en: "Channels", id: "Kanal Pantau" }, value: "5 Live" },
@@ -253,6 +270,7 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoType: "case-study-confidential",
     demoUrl: null,
     repoUrl: null,
+    sortDate: "2026-10",
     confidential: true,
     metrics: [
       { label: { en: "Validation", id: "Validasi" }, value: "2-Gate AI" },
@@ -282,6 +300,8 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoType: "case-study",
     demoUrl: null,
     repoUrl: null,
+    thumbnailSrc: "/projects/facial-attribute-bot.webp",
+    sortDate: "2024-10",
     confidential: false,
     metrics: [
       { label: { en: "Award", id: "Prestasi" }, value: "2nd Place" },
@@ -312,6 +332,7 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoUrl: null,
     repoUrl: null,
     thumbnailSrc: "/projects/corporate-spy.webp",
+    sortDate: "2026-11",
     confidential: false,
   },
   {
@@ -338,6 +359,7 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoUrl: "https://11thintake.my.id",
     repoUrl: "https://github.com/aprioadam09/11th-intake",
     thumbnailSrc: "/projects/11th-intake.webp",
+    sortDate: "2026-12",
     confidential: false,
   },
   {
@@ -364,6 +386,7 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoUrl: null,
     repoUrl: null,
     thumbnailSrc: "/projects/iot-weather-station.webp",
+    sortDate: "2025-05",
     confidential: false,
   },
   {
@@ -389,6 +412,7 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoType: "case-study",
     demoUrl: null,
     repoUrl: "https://github.com/aprioadam09/dompetkos-ai",
+    sortDate: "2026-06",
     confidential: false,
   },
   {
@@ -415,6 +439,151 @@ export const projectArchiveItems: ProjectArchiveItem[] = [
     demoUrl: null,
     repoUrl: null,
     thumbnailSrc: "/projects/remotion-video.webp",
+    sortDate: "2026-12",
+    confidential: false,
+  },
+  {
+    id: "canopen-tmc",
+    fileCode: "FILE-12",
+    title: {
+      en: "CANopen TMC5160 Motor Controller",
+      id: "Kontroler Motor CANopen TMC5160",
+    },
+    category: "iot-hardware",
+    tier: "selected",
+    summary: {
+      en: "Bare-metal (non-HAL) CiA 402 motion control firmware on STM32F407 using the Lely CANopen stack and TMC5160 stepper drivers with Python SDO/PDO test harnesses.",
+      id: "Firmware kontrol gerak CiA 402 bare-metal (non-HAL) di STM32F407 dengan Lely CANopen stack dan driver stepper TMC5160 serta skrip uji SDO/PDO Python.",
+    },
+    highlights: [
+      {
+        en: "Implemented the full 8-state CiA 402 power drive state machine with deterministic direct-register drivers (5-10x smaller footprint than HAL).",
+        id: "Mengimplementasikan state machine CiA 402 8-status penuh dengan driver register langsung yang deterministik (ukuran 5-10x lebih ringkas dari HAL).",
+      },
+      {
+        en: "Verified real-time PDO control and SDO configuration workflows via Python Lely master test scripts.",
+        id: "Memverifikasi kontrol PDO real-time dan konfigurasi SDO menggunakan skrip master pengujian Python.",
+      },
+    ],
+    techStack: ["C", "STM32", "CANopen", "TMC5160", "CiA 402", "Python"],
+    demoType: "case-study",
+    demoUrl: null,
+    repoUrl: "https://github.com/aprioadam09/CANopen_TMC",
+    sortDate: "2026-02",
+    confidential: false,
+  },
+  {
+    id: "plc-codesys",
+    fileCode: "FILE-13",
+    title: {
+      en: "Industrial PLC Automation (CODESYS & Modbus)",
+      id: "Otomasi PLC Industri (CODESYS & Modbus)",
+    },
+    category: "iot-hardware",
+    tier: "selected",
+    summary: {
+      en: "Ladder-diagram PLC automation systems built in CODESYS covering an Automatic Gate & Garage controller and a Crusher + Railway Crossing linked to Arduino over Modbus TCP.",
+      id: "Sistem otomasi PLC Ladder Diagram di CODESYS mencakup kontroler Gerbang & Garasi Otomatis serta Crusher + Palang Kereta terhubung ke Arduino via Modbus TCP.",
+    },
+    highlights: [
+      {
+        en: "Engineered HMI visualizations and interlocked safety timers in CODESYS with real-time hardware register sync via MgsModbus.",
+        id: "Merancang visualisasi HMI dan timer keamanan interlock di CODESYS dengan sinkronisasi register hardware lewat MgsModbus.",
+      },
+    ],
+    techStack: ["CODESYS", "PLC LAD", "Modbus TCP", "Arduino", "C++"],
+    demoType: "case-study",
+    demoUrl: null,
+    repoUrl: null,
+    thumbnailSrc: "/projects/plc-codesys.webp",
+    sortDate: "2025-05",
+    confidential: false,
+  },
+  {
+    id: "find-your-4",
+    fileCode: "FILE-14",
+    title: {
+      en: "Find Your 4! Hardware Traffic Quiz",
+      id: "Find Your 4! (Kuis Rambu Hardware)",
+    },
+    category: "iot-hardware",
+    tier: "archive",
+    summary: {
+      en: "Gamified physical Connect-4 board integrated with a traffic-rule quiz built in collaboration with Product Design using Arduino, NeoPixel LED matrix, keypad, and DFPlayer audio.",
+      id: "Papan fisik Connect-4 terintegrasi kuis rambu lalu lintas kolaborasi dengan Product Design menggunakan Arduino, matriks LED NeoPixel, keypad, dan audio DFPlayer.",
+    },
+    highlights: [
+      {
+        en: "Programmed 2-player column selection, LED grid win detection, LCD prompts, and MP3 sound feedback on Arduino.",
+        id: "Memprogram logika 2 pemain, deteksi kemenangan grid LED NeoPixel, layar LCD, dan efek suara MP3 di Arduino.",
+      },
+    ],
+    techStack: ["Arduino", "C++", "NeoPixel LED", "DFPlayer Mini", "LCD"],
+    demoType: "case-study",
+    demoUrl: null,
+    repoUrl: "https://github.com/aprioadam09/Find-Your-4",
+    thumbnailSrc: "/projects/find-your-4.webp",
+    sortDate: "2024-06",
+    confidential: false,
+  },
+  {
+    id: "pacman-oop",
+    fileCode: "FILE-15",
+    title: {
+      en: "Pac-Man 2D OOP Game",
+      id: "Game 2D Pac-Man OOP",
+    },
+    category: "creative",
+    tier: "selected",
+    summary: {
+      en: "Object-oriented 2D Pac-Man clone originally built in Processing (Java) with a custom 25x23 maze, 272 collectible coins, 2 autonomous ghosts, and ported live to HTML5 Canvas here.",
+      id: "Game 2D Pac-Man berbasis OOP di Processing (Java) dengan labirin 25x23, 272 koin, 2 hantu otonom, dan kini bisa langsung dimainkan di browser lewat HTML5 Canvas.",
+    },
+    highlights: [
+      {
+        en: "Modeled Player, Ghost, Coin, and Grid Map collision classes with win/game-over state management and audio feedback.",
+        id: "Memodelkan kelas Player, Ghost, Coin, dan peta grid dengan deteksi tabrakan, manajemen status menang/kalah, serta efek suara.",
+      },
+    ],
+    techStack: ["Java", "Processing", "OOP", "HTML5 Canvas", "TypeScript"],
+    demoType: "playable-pacman",
+    demoUrl: null,
+    repoUrl: "https://github.com/aprioadam09/Pacman-Game",
+    thumbnailSrc: "/projects/pacman-oop.webp",
+    sortDate: "2023-12",
+    confidential: false,
+  },
+  {
+    id: "socket-world-data",
+    fileCode: "FILE-16",
+    title: {
+      en: "Socket Programming: World Data Server",
+      id: "Socket Programming: Server Data Negara",
+    },
+    category: "enterprise-web",
+    tier: "archive",
+    summary: {
+      en: "Client-server Python TCP socket application serving general and detailed country telemetry from world-data-2023.csv over localhost:8080, interactive right inside TemPad Terminal.",
+      id: "Aplikasi client-server TCP socket Python yang melayani data umum & detail 195 negara dari world-data-2023.csv, kini bisa langsung dicoba di TemPad Terminal.",
+    },
+    highlights: [
+      {
+        en: "Implemented custom pipe-delimited TCP request framing (pilihan|tipe_data|negara) with JSON payload streaming and END_OF_DATA termination.",
+        id: "Mengimplementasikan protokol request TCP berpemisah pipa (pilihan|tipe_data|negara) dengan streaming JSON dan penanda END_OF_DATA.",
+      },
+    ],
+    techStack: ["Python", "TCP Sockets", "JSON", "CSV", "CLI"],
+    demoType: "terminal-socket",
+    demoUrl: null,
+    repoUrl: "https://github.com/aprioadam09/Socket-Programming---World-Data-2023",
+    thumbnailSrc: "/projects/socket-world-data.webp",
+    sortDate: "2024-05",
     confidential: false,
   },
 ];
+
+export const projectArchiveItems: ProjectArchiveItem[] =
+  rawProjectArchiveItems.map((item) => ({
+    ...item,
+    gallery: PROJECT_GALLERIES[item.id],
+  }));

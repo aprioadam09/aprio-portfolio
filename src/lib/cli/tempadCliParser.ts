@@ -1,6 +1,7 @@
 import type { AiLabDemoId, TemPadAppId } from "@/context/TemPadContext";
 import { profileData } from "@/data/profile";
 import { projectArchiveItems } from "@/data/projects";
+import { WORLD_DATA_2023 } from "@/data/worldData2023";
 
 export interface CliResult {
   lines: string[];
@@ -34,6 +35,8 @@ export function executeTempadCommand(rawInput: string): CliResult {
         "  open files    Open Archive Explorer",
         "  open dossier  Open CV & Contact sheet",
         "  open config   Open System Audio & CRT settings",
+        "  socket <name> Query World Data 2023 TCP server (add 'detail' for full metrics)",
+        "  socket list   List sample indexed countries (195 total)",
         "  cv            Trigger CV PDF download",
         "  clear         Clear terminal output",
       ],
@@ -146,6 +149,81 @@ export function executeTempadCommand(rawInput: string): CliResult {
       ],
       sfx: "prune",
     };
+  }
+
+  if (cmd === "socket" || cmd === "socket help" || cmd === "worlddata") {
+    return {
+      lines: [
+        "PYTHON TCP SOCKET DEMO // world-data-2023.csv (localhost:8080)",
+        "  socket Indonesia          Query general country profile (TX: 2|1|Indonesia)",
+        "  socket Japan detail       Query detailed telemetry + GDP/Life/CO2 (TX: 2|2|Japan)",
+        "  socket list               Show sample indexed countries (195 total)",
+      ],
+      sfx: "beep",
+    };
+  }
+
+  if (cmd === "socket list") {
+    const sample = WORLD_DATA_2023.slice(0, 18)
+      .map((r) => r.country)
+      .join(", ");
+    return {
+      lines: [
+        `[TCP 127.0.0.1:8080] CONNECTED -> TX: 1|1|ALL`,
+        `INDEXED COUNTRIES (${WORLD_DATA_2023.length} total):`,
+        `  ${sample}, ...`,
+        `Try: socket Indonesia | socket Germany detail | socket Singapore`,
+        `[TCP 127.0.0.1:8080] RX: END_OF_DATA`,
+      ],
+      sfx: "confirm",
+    };
+  }
+
+  if (cmd.startsWith("socket ")) {
+    const rest = input.slice(7).trim();
+    const isDetail = /\s+detail$/i.test(rest);
+    const queryName = rest.replace(/\s+detail$/i, "").trim();
+    const qLower = queryName.toLowerCase();
+
+    const exact = WORLD_DATA_2023.find((r) => r.country.toLowerCase() === qLower);
+    const match =
+      exact ??
+      WORLD_DATA_2023.find((r) => r.country.toLowerCase().startsWith(qLower)) ??
+      WORLD_DATA_2023.find((r) => r.country.toLowerCase().includes(qLower));
+
+    if (!match) {
+      return {
+        lines: [
+          `[TCP 127.0.0.1:8080] CONNECTED -> TX: 2|${isDetail ? "2" : "1"}|${queryName}`,
+          `[SERVER] RX: "Data not found" -> END_OF_DATA`,
+          `Tip: run "socket list" or try "socket Indonesia".`,
+        ],
+        sfx: "beep",
+      };
+    }
+
+    const lines = [
+      `[TCP 127.0.0.1:8080] CONNECTED -> TX: 2|${isDetail ? "2" : "1"}|${match.country}`,
+      `[SERVER] Selected: One country | Type: ${isDetail ? "Details" : "General"}`,
+      `  Country        : ${match.country}`,
+      `  Capital        : ${match.capital}`,
+      `  Region         : ${match.region} (${match.subRegion})`,
+      `  Language       : ${match.language}`,
+      `  Population     : ${match.population}`,
+      `  Density        : ${match.density} /Km2`,
+      `  Land Area      : ${match.landArea} Km2`,
+      `  Calling / Curr : +${match.callingCode} | ${match.currency}`,
+      `  Coordinates    : ${match.lat}, ${match.lon}`,
+    ];
+    if (isDetail) {
+      lines.push(
+        `  GDP            : ${match.gdp}`,
+        `  Life Expect.   : ${match.lifeExpectancy} yrs`,
+        `  CO2 Emissions  : ${match.co2}`,
+      );
+    }
+    lines.push(`[TCP 127.0.0.1:8080] RX: END_OF_DATA`);
+    return { lines, sfx: "confirm" };
   }
 
   return {

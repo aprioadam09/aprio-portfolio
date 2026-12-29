@@ -17,9 +17,18 @@ export type ProjectDemoType =
   | "onnx-cacnet"
   | "mediapipe-sibi"
   | "rag-simulator"
+  | "playable-pacman"
+  | "terminal-socket"
   | "external-live"
   | "case-study-confidential"
   | "case-study";
+
+export type ProjectSortMode = "featured" | "newest" | "alpha";
+
+export interface ProjectGalleryItem {
+  src: string;
+  caption: LocalizedText;
+}
 
 export interface ProjectMetric {
   label: LocalizedText;
@@ -38,7 +47,10 @@ export interface ProjectArchiveItem {
   demoType: ProjectDemoType;
   demoUrl: string | null;
   repoUrl: string | null;
+  datasetUrl?: string | null;
   thumbnailSrc?: string;
+  gallery?: ProjectGalleryItem[];
+  sortDate: string;
   confidential: boolean;
   metrics?: ProjectMetric[];
 }

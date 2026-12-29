@@ -43,7 +43,13 @@ interface TemPadContextValue {
   ragPendingQuestion: string | null;
   ragLoading: boolean;
   ragError: string | null;
-  openTemPad: (app?: TemPadAppId, demo?: AiLabDemoId) => void;
+  pendingTerminalCommand: string | null;
+  openTemPad: (
+    app?: TemPadAppId,
+    demo?: AiLabDemoId,
+    terminalCommand?: string,
+  ) => void;
+  consumeTerminalCommand: () => void;
   closeTemPad: () => void;
   toggleTemPad: () => void;
   toggleFullscreen: () => void;
@@ -61,6 +67,9 @@ export function TemPadProvider({ children }: { children: ReactNode }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [activeApp, setActiveApp] = useState<TemPadAppId>("dossier");
   const [activeDemo, setActiveDemo] = useState<AiLabDemoId>("cacnet");
+  const [pendingTerminalCommand, setPendingTerminalCommand] = useState<
+    string | null
+  >(null);
 
   const [ragHistory, setRagHistory] = useState<RagChatTurn[]>([]);
   const [ragPendingQuestion, setRagPendingQuestion] = useState<string | null>(
@@ -147,10 +156,18 @@ export function TemPadProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const openTemPad = useCallback((app?: TemPadAppId, demo?: AiLabDemoId) => {
-    if (app) setActiveApp(app);
-    if (demo) setActiveDemo(demo);
-    setIsOpen(true);
+  const openTemPad = useCallback(
+    (app?: TemPadAppId, demo?: AiLabDemoId, terminalCommand?: string) => {
+      if (app) setActiveApp(app);
+      if (demo) setActiveDemo(demo);
+      if (terminalCommand) setPendingTerminalCommand(terminalCommand);
+      setIsOpen(true);
+    },
+    [],
+  );
+
+  const consumeTerminalCommand = useCallback(() => {
+    setPendingTerminalCommand(null);
   }, []);
 
   const closeTemPad = useCallback(() => {
@@ -181,7 +198,9 @@ export function TemPadProvider({ children }: { children: ReactNode }) {
       ragPendingQuestion,
       ragLoading,
       ragError,
+      pendingTerminalCommand,
       openTemPad,
+      consumeTerminalCommand,
       closeTemPad,
       toggleTemPad,
       toggleFullscreen,
@@ -200,7 +219,9 @@ export function TemPadProvider({ children }: { children: ReactNode }) {
       ragPendingQuestion,
       ragLoading,
       ragError,
+      pendingTerminalCommand,
       openTemPad,
+      consumeTerminalCommand,
       closeTemPad,
       toggleTemPad,
       toggleFullscreen,

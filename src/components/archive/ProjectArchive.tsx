@@ -8,22 +8,35 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
-import { ChevronLeft, ChevronRight, FolderOpen } from "lucide-react";
+import { ArrowUpDown, ChevronLeft, ChevronRight, FolderOpen } from "lucide-react";
 import { AllProjectsModal } from "@/components/archive/AllProjectsModal";
 import { CaseStudyModal } from "@/components/archive/CaseStudyModal";
+import { PacmanGameModal } from "@/components/archive/PacmanGameModal";
 import { ProjectShowcaseCard } from "@/components/archive/ProjectShowcaseCard";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
 import { useTemPad, type AiLabDemoId } from "@/context/TemPadContext";
 import { pickText } from "@/data/i18n";
 import { archiveCopy, projectArchiveItems } from "@/data/projects";
 import { cn } from "@/lib/utils";
-import type { ProjectArchiveItem, ProjectCategory } from "@/types/portfolio";
+import type {
+  ProjectArchiveItem,
+  ProjectCategory,
+  ProjectSortMode,
+} from "@/types/portfolio";
 
 function getDemoId(project: ProjectArchiveItem): AiLabDemoId | null {
   if (project.demoType === "onnx-cacnet") return "cacnet";
   if (project.demoType === "mediapipe-sibi") return "sibi";
   if (project.demoType === "rag-simulator") return "rag";
   return null;
+}
+
+function hasInteractiveDemo(project: ProjectArchiveItem): boolean {
+  return (
+    Boolean(getDemoId(project)) ||
+    project.demoType === "playable-pacman" ||
+    project.demoType === "terminal-socket"
+  );
 }
 
 function padTwo(n: number): string {
@@ -38,8 +51,10 @@ export function ProjectArchive() {
   const [activeCategory, setActiveCategory] = useState<"all" | ProjectCategory>(
     "all",
   );
+  const [sortMode, setSortMode] = useState<ProjectSortMode>("featured");
   const [selectedProject, setSelectedProject] =
     useState<ProjectArchiveItem | null>(null);
+  const [pacmanOpen, setPacmanOpen] = useState(false);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -49,10 +64,21 @@ export function ProjectArchive() {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLOListElement>(null);
 
-  const visibleItems =
+  const filteredItems =
     activeCategory === "all"
       ? projectArchiveItems
       : projectArchiveItems.filter((item) => item.category === activeCategory);
+
+  const visibleItems =
+    sortMode === "featured"
+      ? filteredItems
+      : [...filteredItems].sort((a, b) =>
+          sortMode === "newest"
+            ? b.sortDate.localeCompare(a.sortDate)
+            : pickText(a.title, locale).localeCompare(
+                pickText(b.title, locale),
+              ),
+        );
 
   const usePinnedScroll =
     isDesktop && !prefersReducedMotion && visibleItems.length > 1;
@@ -97,15 +123,25 @@ export function ProjectArchive() {
     setActiveIndex(idx);
   });
 
-  const handleCategoryChange = (cat: "all" | ProjectCategory) => {
-    setActiveCategory(cat);
+  const resetTrackPosition = () => {
     setActiveIndex(0);
     if (usePinnedScroll && wrapperRef.current) {
-      const top = wrapperRef.current.getBoundingClientRect().top + window.scrollY - 64;
+      const top =
+        wrapperRef.current.getBoundingClientRect().top + window.scrollY - 64;
       window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
     } else if (viewportRef.current) {
       viewportRef.current.scrollTo({ left: 0, behavior: "smooth" });
     }
+  };
+
+  const handleCategoryChange = (cat: "all" | ProjectCategory) => {
+    setActiveCategory(cat);
+    resetTrackPosition();
+  };
+
+  const handleSortChange = (mode: ProjectSortMode) => {
+    setSortMode(mode);
+    resetTrackPosition();
   };
 
   // Adaptive touchpad left/right horizontal scroll translated smoothly into pinned track glide
@@ -142,7 +178,17 @@ export function ProjectArchive() {
 
   const handleLaunchDemo = (project: ProjectArchiveItem) => {
     const demoId = getDemoId(project);
-    if (demoId) openTemPad("ai-lab", demoId);
+    if (demoId) {
+      openTemPad("ai-lab", demoId);
+      return;
+    }
+    if (project.demoType === "playable-pacman") {
+      setPacmanOpen(true);
+      return;
+    }
+    if (project.demoType === "terminal-socket") {
+      openTemPad("terminal", undefined, "socket Indonesia");
+    }
   };
 
   // Keep constant pinned height on desktop so switching categories never jumps to SEC-05
@@ -249,11 +295,35 @@ export function ProjectArchive() {
               })}
             </div>
 
-            <span className="hidden font-mono text-[10px] tracking-wider text-[#B3A38E] sm:inline">
-              {usePinnedScroll
-                ? pickText(archiveCopy.scrollHint, locale)
-                : pickText(archiveCopy.swipeHint, locale)}
-            </span>
+            <div className="flex items-center gap-1.5">
+              <ArrowUpDown
+                className="h-3.5 w-3.5 text-[#B3A38E]"
+                aria-hidden="true"
+              />
+              <div
+                role="group"
+                aria-label="Sort projects"
+                className="inline-flex rounded-sm border border-[#3A2D22] bg-[#1C1611] p-0.5 font-mono text-[10px]"
+              >
+                {archiveCopy.sortModes.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    data-testid={`archive-sort-${m.id}`}
+                    aria-pressed={sortMode === m.id}
+                    onClick={() => handleSortChange(m.id)}
+                    className={cn(
+                      "rounded-xs px-2 py-1 font-bold tracking-wider transition-colors",
+                      sortMode === m.id
+                        ? "bg-[#EE7D26] text-[#14100C]"
+                        : "text-[#B3A38E] hover:text-[#F3EAD9]",
+                    )}
+                  >
+                    {pickText(m.label, locale)}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div
@@ -276,7 +346,7 @@ export function ProjectArchive() {
                   project={project}
                   indexLabel={padTwo(idx + 1)}
                   locale={locale}
-                  hasLiveDemo={Boolean(getDemoId(project))}
+                  hasLiveDemo={hasInteractiveDemo(project)}
                   onLaunchDemo={() => handleLaunchDemo(project)}
                   onReadCaseStudy={() => setSelectedProject(project)}
                 />
@@ -289,6 +359,12 @@ export function ProjectArchive() {
       <CaseStudyModal
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
+        onOpenPacman={() => setPacmanOpen(true)}
+      />
+
+      <PacmanGameModal
+        open={pacmanOpen}
+        onClose={() => setPacmanOpen(false)}
       />
 
       <AllProjectsModal

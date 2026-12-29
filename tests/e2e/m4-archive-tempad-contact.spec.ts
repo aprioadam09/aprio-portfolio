@@ -37,12 +37,44 @@ test.describe("M4 Project Archive, TemPad OS Core & Dispatch Contact", () => {
     await page.getByTestId("tempad-close-btn").click();
     await expect(page.getByTestId("tempad-os-modal")).toHaveCount(0);
 
-    // Verify Pinned Horizontal Project Showcase counter & All Projects Directory Modal
+    // Verify Pinned Horizontal Project Showcase counter, Sorting & All Projects Directory Modal
     await expect(page.getByTestId("archive-track-counter")).toContainText(
-      "01 / 11",
+      "01 / 16",
     );
+    await page.getByTestId("archive-sort-alpha").click();
+    await expect(page.getByTestId("archive-sort-alpha")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await page.getByTestId("archive-sort-featured").click();
+
+    // Open CACNet Case Study Gallery & verify photo navigation
+    await page.getByTestId("case-study-btn-cacnet-edge").click();
+    await expect(page.getByTestId("case-study-gallery")).toBeVisible();
+    await page.getByTestId("gallery-next").click();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("case-study-modal")).toHaveCount(0);
+
+    // Verify All Projects Directory: search 11th Intake new-tab link, Pac-Man playable demo, and SIAGA NDA
     await page.getByTestId("all-projects-btn").click();
     await expect(page.getByTestId("all-projects-modal")).toBeVisible();
+    await page.getByTestId("all-projects-search").fill("11th");
+    const liveSiteLink = page.locator(
+      '[data-testid="all-projects-modal"] a[href="https://11thintake.my.id"]',
+    );
+    await expect(liveSiteLink).toHaveAttribute("target", "_blank");
+    await page.getByTestId("all-projects-search").fill("Pac-Man");
+    await page
+      .locator('[data-testid="all-projects-modal"] button', {
+        hasText: "Play Demo",
+      })
+      .click();
+    await expect(page.getByTestId("pacman-demo-modal")).toBeVisible();
+    await expect(page.getByTestId("pacman-canvas")).toBeVisible();
+    await page.getByTestId("pacman-close-btn").click();
+    await expect(page.getByTestId("pacman-demo-modal")).toHaveCount(0);
+
+    await page.getByTestId("all-projects-btn").click();
     await page.getByTestId("all-projects-search").fill("SIAGA");
     await expect(page.getByTestId("all-projects-modal")).toContainText(
       "Peak-Season Operational Dashboard",
@@ -75,7 +107,7 @@ test.describe("M4 Project Archive, TemPad OS Core & Dispatch Contact", () => {
       "true",
     );
 
-    // Test Terminal CLI commands including 616 easter egg
+    // Test Terminal CLI commands including 616 easter egg & Python TCP Socket World Data demo
     await page.getByTestId("tempad-nav-terminal").click();
     await expect(page.getByTestId("tempad-app-terminal")).toBeVisible();
     await page.getByTestId("tempad-cli-input").fill("616");
@@ -83,6 +115,10 @@ test.describe("M4 Project Archive, TemPad OS Core & Dispatch Contact", () => {
     await expect(page.getByTestId("tempad-cli-output")).toContainText(
       "I love you 3000",
     );
+    await page.getByTestId("tempad-cli-input").fill("socket Indonesia detail");
+    await page.getByTestId("tempad-cli-input").press("Enter");
+    await expect(page.getByTestId("tempad-cli-output")).toContainText("Jakarta");
+    await expect(page.getByTestId("tempad-cli-output")).toContainText("END_OF_DATA");
 
     // Test Files, Dossier, and Config apps
     await page.getByTestId("tempad-nav-files").click();

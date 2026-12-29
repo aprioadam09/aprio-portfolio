@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
 import { useTemPad } from "@/context/TemPadContext";
 import { profileData } from "@/data/profile";
@@ -23,49 +23,77 @@ const INITIAL_HISTORY: TerminalEntry[] = [
   },
 ];
 
-const QUICK_CMDS = ["help", "whoami", "ls projects", "616", "prune"];
+const QUICK_CMDS = [
+  "help",
+  "whoami",
+  "ls projects",
+  "socket Indonesia",
+  "616",
+  "prune",
+];
 
 export function TerminalApp() {
   const { sfxEnabled } = usePortfolioPreferences();
-  const { setActiveApp, setActiveDemo } = useTemPad();
+  const {
+    setActiveApp,
+    setActiveDemo,
+    pendingTerminalCommand,
+    consumeTerminalCommand,
+  } = useTemPad();
   const [history, setHistory] = useState<TerminalEntry[]>(INITIAL_HISTORY);
   const [input, setInput] = useState("");
+  const outputRef = useRef<HTMLDivElement | null>(null);
 
-  const runCommand = (raw: string) => {
-    const trimmed = raw.trim();
-    if (!trimmed) return;
-    const result = executeTempadCommand(trimmed);
+  const runCommand = useCallback(
+    (raw: string) => {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      const result = executeTempadCommand(trimmed);
 
-    if (result.sfx) {
-      playTempadSfx(result.sfx, sfxEnabled);
-    }
+      if (result.sfx) {
+        playTempadSfx(result.sfx, sfxEnabled);
+      }
 
-    if (result.clear) {
-      setHistory(INITIAL_HISTORY);
+      if (result.clear) {
+        setHistory(INITIAL_HISTORY);
+        setInput("");
+        return;
+      }
+
+      setHistory((prev) => [
+        ...prev,
+        { id: Date.now() + prev.length, command: trimmed, lines: result.lines },
+      ]);
       setInput("");
-      return;
-    }
 
-    setHistory((prev) => [
-      ...prev,
-      { id: Date.now() + prev.length, command: trimmed, lines: result.lines },
-    ]);
-    setInput("");
+      if (result.downloadCv) {
+        const link = document.createElement("a");
+        link.href = profileData.cvPath;
+        link.download = profileData.cvFilename;
+        link.click();
+      }
 
-    if (result.downloadCv) {
-      const link = document.createElement("a");
-      link.href = profileData.cvPath;
-      link.download = profileData.cvFilename;
-      link.click();
-    }
+      if (result.switchDemo) {
+        setActiveDemo(result.switchDemo);
+      }
+      if (result.switchApp) {
+        setActiveApp(result.switchApp);
+      }
+    },
+    [sfxEnabled, setActiveApp, setActiveDemo],
+  );
 
-    if (result.switchDemo) {
-      setActiveDemo(result.switchDemo);
+  useEffect(() => {
+    if (!pendingTerminalCommand) return;
+    runCommand(pendingTerminalCommand);
+    consumeTerminalCommand();
+  }, [pendingTerminalCommand, consumeTerminalCommand, runCommand]);
+
+  useEffect(() => {
+    if (outputRef.current) {
+      outputRef.current.scrollTop = outputRef.current.scrollHeight;
     }
-    if (result.switchApp) {
-      setActiveApp(result.switchApp);
-    }
-  };
+  }, [history]);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -91,6 +119,7 @@ export function TerminalApp() {
       </div>
 
       <div
+        ref={outputRef}
         data-testid="tempad-cli-output"
         className="min-h-[220px] flex-1 overflow-y-auto rounded-sm border border-[#3A2D22] bg-[#110D0A] p-3.5 text-[#F3EAD9]"
       >

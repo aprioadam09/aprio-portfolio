@@ -168,8 +168,8 @@ export const chronoSectionTips: Record<string, LocalizedText> = {
     id: "Scroll untuk menyusuri Pendidikan & Kerja di Sacred Timeline. Klik cabang hijau untuk Org & Prestasi!",
   },
   archives: {
-    en: "Scroll sideways through 11 projects or hit Launch Live Demo to run ONNX & MediaPipe AI right in your browser.",
-    id: "Scroll menyamping lewat 11 project, atau klik Coba Live Demo untuk jalankan AI langsung di browser!",
+    en: "Scroll sideways through 16 projects, play Pac-Man, query World Data in Terminal, or run ONNX & MediaPipe AI live.",
+    id: "Scroll menyamping lewat 16 project, main Pac-Man, coba Socket CLI di Terminal, atau jalankan AI langsung di browser!",
   },
   contact: {
     en: "Ready to collaborate? Copy the email, preview the CV & certificates in TemPad, or connect on LinkedIn.",

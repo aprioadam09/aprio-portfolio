@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FileText, Menu, Monitor, Terminal, X } from "lucide-react";
 import { AatLogo } from "@/components/brand/AatLogo";
 import { JakartaClock } from "@/components/layout/JakartaClock";
@@ -10,10 +10,26 @@ import { navItems, pickText, shellCopy } from "@/data/i18n";
 import { cn } from "@/lib/utils";
 
 export function TopBar() {
-  const { locale, crtFx, toggleLocale, toggleCrtFx } =
+  const { locale, crtFx, reducedMotion, toggleLocale, toggleCrtFx } =
     usePortfolioPreferences();
   const { isOpen: tempadOpen, openTemPad, toggleTemPad } = useTemPad();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const navTimerRef = useRef<number | null>(null);
+  const navResetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current !== null) window.clearTimeout(navTimerRef.current);
+      if (navResetTimerRef.current !== null) {
+        window.clearTimeout(navResetTimerRef.current);
+      }
+      const mainEl = document.querySelector("main");
+      if (mainEl) {
+        mainEl.style.opacity = "";
+        mainEl.style.transition = "";
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -48,13 +64,37 @@ export function TopBar() {
     setMobileOpen(false);
     const target = document.getElementById(sectionId);
     if (!target) return;
-    const top = Math.max(
-      0,
-      target.getBoundingClientRect().top + window.scrollY - 64,
-    );
-    // Instant teleport avoids scrubbing through intermediate pinned horizontal tracks (SEC-03 / SEC-04)
-    window.scrollTo({ top, behavior: "instant" });
-    window.history.replaceState(null, "", `#${sectionId}`);
+
+    const getTargetTop = () =>
+      Math.max(0, target.getBoundingClientRect().top + window.scrollY - 64);
+
+    if (navTimerRef.current !== null) window.clearTimeout(navTimerRef.current);
+    if (navResetTimerRef.current !== null) {
+      window.clearTimeout(navResetTimerRef.current);
+    }
+
+    const mainEl = document.querySelector("main");
+    if (reducedMotion || !mainEl) {
+      window.scrollTo({ top: getTargetTop(), behavior: "instant" });
+      window.history.replaceState(null, "", `#${sectionId}`);
+      return;
+    }
+
+    // Smooth TVA Timedoor opacity fade-warp (never breaks position:sticky and never scrubs intermediate horizontal tracks)
+    mainEl.style.transition = "opacity 110ms ease-out";
+    mainEl.style.opacity = "0.12";
+
+    navTimerRef.current = window.setTimeout(() => {
+      window.scrollTo({ top: getTargetTop(), behavior: "instant" });
+      window.history.replaceState(null, "", `#${sectionId}`);
+      mainEl.style.transition = "opacity 200ms cubic-bezier(0.22, 1, 0.36, 1)";
+      mainEl.style.opacity = "1";
+
+      navResetTimerRef.current = window.setTimeout(() => {
+        mainEl.style.transition = "";
+        mainEl.style.opacity = "";
+      }, 210);
+    }, 115);
   };
 
   return (

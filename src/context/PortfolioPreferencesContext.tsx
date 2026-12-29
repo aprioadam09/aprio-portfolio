@@ -11,13 +11,13 @@ import {
 } from "react";
 import type { ClientPreferences, Locale } from "@/types/portfolio";
 
-const STORAGE_KEY = "aat_chronicle_prefs_v1";
+const STORAGE_KEY = "aat_chronicle_prefs_v2";
 
 const DEFAULT_PREFERENCES: ClientPreferences = {
   locale: "en",
   crtFx: true,
   sfxEnabled: false,
-  chronoMinimized: false,
+  chronoMinimized: true,
 };
 
 interface PortfolioPreferencesContextValue extends ClientPreferences {
@@ -55,7 +55,10 @@ export function PortfolioPreferencesProvider({
           locale: parsed.locale === "id" ? "id" : "en",
           crtFx: prefersReduced ? false : parsed.crtFx ?? true,
           sfxEnabled: Boolean(parsed.sfxEnabled),
-          chronoMinimized: Boolean(parsed.chronoMinimized),
+          chronoMinimized:
+            typeof parsed.chronoMinimized === "boolean"
+              ? parsed.chronoMinimized
+              : true,
         });
       } else if (prefersReduced) {
         setPrefs((prev) => ({ ...prev, crtFx: false }));

@@ -54,15 +54,15 @@ test.describe("M2 Hero, 3D Flip TVA ID Card & CHRONO Companion", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("tempad-os-modal")).toHaveCount(0);
 
-    // CHRONO companion visible -> minimize -> persists across reload
-    await expect(page.getByTestId("chrono-companion")).toBeVisible();
-    await page.getByTestId("chrono-minimize-btn").click();
-    await expect(page.getByTestId("chrono-expand-btn")).toBeVisible();
-
-    await page.reload();
+    // CHRONO starts compact by default -> expand -> persists across reload -> collapse cleanly
     await expect(page.getByTestId("chrono-expand-btn")).toBeVisible();
     await page.getByTestId("chrono-expand-btn").click();
     await expect(page.getByTestId("chrono-companion")).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByTestId("chrono-companion")).toBeVisible();
+    await page.getByTestId("chrono-minimize-btn").click();
+    await expect(page.getByTestId("chrono-expand-btn")).toBeVisible();
 
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
@@ -78,7 +78,7 @@ test.describe("M2 Hero, 3D Flip TVA ID Card & CHRONO Companion", () => {
 
     await expect(page.getByTestId("loki-aprio-word")).toBeVisible();
     await expect(page.getByTestId("tva-id-card")).toBeVisible();
-    await expect(page.getByTestId("chrono-companion")).toBeVisible();
+    await expect(page.getByTestId("chrono-expand-btn")).toBeVisible();
 
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,

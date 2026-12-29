@@ -47,7 +47,8 @@ test.describe("M5 Live AI Lab Confirmation Gate, RAG Simulator & CHRONO Section 
 
     await page.getByTestId("tempad-close-btn").click();
 
-    // 4. Verify CHRONO section tips sync accurately even on tall pinned sections
+    // 4. Expand compact CHRONO and verify section tips sync accurately across tall pinned sections
+    await page.getByTestId("chrono-expand-btn").click();
     await expect(page.getByTestId("chrono-tip")).toContainText("vinyl");
     await page.locator("#timeline").scrollIntoViewIfNeeded();
     await expect(page.getByTestId("chrono-tip")).toContainText("Sacred Timeline");

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { FileText, Menu, Monitor, Terminal, X } from "lucide-react";
 import { AatLogo } from "@/components/brand/AatLogo";
 import { JakartaClock } from "@/components/layout/JakartaClock";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
 import { useTemPad } from "@/context/TemPadContext";
 import { navItems, pickText, shellCopy } from "@/data/i18n";
+import { smoothScrollToSection } from "@/lib/scroll/smoothNavScroll";
 import { cn } from "@/lib/utils";
 
 export function TopBar() {
@@ -14,22 +15,6 @@ export function TopBar() {
     usePortfolioPreferences();
   const { isOpen: tempadOpen, openTemPad, toggleTemPad } = useTemPad();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const navTimerRef = useRef<number | null>(null);
-  const navResetTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (navTimerRef.current !== null) window.clearTimeout(navTimerRef.current);
-      if (navResetTimerRef.current !== null) {
-        window.clearTimeout(navResetTimerRef.current);
-      }
-      const mainEl = document.querySelector("main");
-      if (mainEl) {
-        mainEl.style.opacity = "";
-        mainEl.style.transition = "";
-      }
-    };
-  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -62,39 +47,7 @@ export function TopBar() {
   ) => {
     event.preventDefault();
     setMobileOpen(false);
-    const target = document.getElementById(sectionId);
-    if (!target) return;
-
-    const getTargetTop = () =>
-      Math.max(0, target.getBoundingClientRect().top + window.scrollY - 64);
-
-    if (navTimerRef.current !== null) window.clearTimeout(navTimerRef.current);
-    if (navResetTimerRef.current !== null) {
-      window.clearTimeout(navResetTimerRef.current);
-    }
-
-    const mainEl = document.querySelector("main");
-    if (reducedMotion || !mainEl) {
-      window.scrollTo({ top: getTargetTop(), behavior: "instant" });
-      window.history.replaceState(null, "", `#${sectionId}`);
-      return;
-    }
-
-    // Smooth TVA Timedoor opacity fade-warp (never breaks position:sticky and never scrubs intermediate horizontal tracks)
-    mainEl.style.transition = "opacity 110ms ease-out";
-    mainEl.style.opacity = "0.12";
-
-    navTimerRef.current = window.setTimeout(() => {
-      window.scrollTo({ top: getTargetTop(), behavior: "instant" });
-      window.history.replaceState(null, "", `#${sectionId}`);
-      mainEl.style.transition = "opacity 200ms cubic-bezier(0.22, 1, 0.36, 1)";
-      mainEl.style.opacity = "1";
-
-      navResetTimerRef.current = window.setTimeout(() => {
-        mainEl.style.transition = "";
-        mainEl.style.opacity = "";
-      }, 210);
-    }, 115);
+    smoothScrollToSection(sectionId, reducedMotion);
   };
 
   return (

@@ -89,6 +89,7 @@ export function ProjectArchive() {
   const trackX = useTransform(scrollYProgress, [0, 1], [0, -maxTranslate]);
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    if (document.documentElement.dataset.navBypass === "true") return;
     if (!usePinnedScroll || visibleItems.length <= 1) return;
     const idx = Math.min(
       visibleItems.length - 1,
@@ -155,12 +156,12 @@ export function ProjectArchive() {
       id="archives"
       ref={wrapperRef}
       style={wrapperHeight ? { height: wrapperHeight } : undefined}
-      className="relative scroll-mt-16 border-b border-[#3A2D22] bg-[#14100C]"
+      className="tva-pinned-wrapper relative scroll-mt-16 border-b border-[#3A2D22] bg-[#14100C]"
     >
       <div
         onWheel={handleAdaptiveWheel}
         className={cn(
-          "flex flex-col justify-center",
+          "tva-pinned-stage flex flex-col justify-center",
           usePinnedScroll
             ? "sticky top-16 h-[calc(100dvh-4rem)] overflow-hidden"
             : "min-h-[calc(100dvh-4rem)] py-12",
@@ -268,7 +269,7 @@ export function ProjectArchive() {
             <motion.ol
               ref={trackRef}
               style={usePinnedScroll ? { x: trackX } : undefined}
-              className="flex w-max gap-5 lg:gap-7"
+              className="tva-pinned-track flex w-max gap-5 lg:gap-7"
             >
               {visibleItems.map((project, idx) => (
                 <ProjectShowcaseCard

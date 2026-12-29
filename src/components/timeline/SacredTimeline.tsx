@@ -77,6 +77,7 @@ export function SacredTimeline() {
 
   // Pinned scroll glides ONLY through the 6 core Sacred Timeline nodes (Education + Work)
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    if (document.documentElement.dataset.navBypass === "true") return;
     if (!usePinnedScroll || activeFilter === "awards-org") return;
     if (latest <= 0.015 || latest >= 0.99) return;
     const scrollPool =
@@ -115,11 +116,11 @@ export function SacredTimeline() {
       id="timeline"
       ref={wrapperRef}
       style={usePinnedScroll ? { height: "260vh" } : undefined}
-      className="relative scroll-mt-16 border-b border-[#3A2D22] bg-[#14100C]"
+      className="tva-pinned-wrapper relative scroll-mt-16 border-b border-[#3A2D22] bg-[#14100C]"
     >
       <div
         className={cn(
-          "flex flex-col justify-center",
+          "tva-pinned-stage flex flex-col justify-center",
           usePinnedScroll
             ? "sticky top-16 h-[calc(100dvh-4rem)] overflow-hidden"
             : "min-h-[calc(100dvh-4rem)] py-8",

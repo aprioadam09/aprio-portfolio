@@ -20,7 +20,17 @@ test.describe("M4 Project Archive, TemPad OS Core & Dispatch Contact", () => {
     await expect(page.getByTestId("soundtrack-track-title")).toContainText(
       "Purpose Is Glorious",
     );
+    // Verify Soundtrack Dock closes via X button, Escape, outside click, and vinyl toggle
+    await page.getByTestId("soundtrack-close-btn").click();
+    await expect(page.getByTestId("soundtrack-popover")).toHaveCount(0);
     await page.getByTestId("soundtrack-vinyl-btn").click();
+    await expect(page.getByTestId("soundtrack-popover")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("soundtrack-popover")).toHaveCount(0);
+    await page.getByTestId("soundtrack-vinyl-btn").click();
+    await expect(page.getByTestId("soundtrack-popover")).toBeVisible();
+    await page.mouse.click(720, 450);
+    await expect(page.getByTestId("soundtrack-popover")).toHaveCount(0);
 
     // Verify Hero View CV opens TemPad Dossier PDF preview with zoom/fit & Certificates sub-tab
     await page.getByTestId("hero-preview-cv").click();
@@ -69,10 +79,13 @@ test.describe("M4 Project Archive, TemPad OS Core & Dispatch Contact", () => {
         hasText: "Play Demo",
       })
       .click();
-    await expect(page.getByTestId("pacman-demo-modal")).toBeVisible();
-    await expect(page.getByTestId("pacman-canvas")).toBeVisible();
-    await page.getByTestId("pacman-close-btn").click();
-    await expect(page.getByTestId("pacman-demo-modal")).toHaveCount(0);
+    await expect(page.getByTestId("pacman-lab-panel")).toBeVisible();
+    await expect(page.getByTestId("pacman-lab-canvas")).toBeVisible();
+    await page.getByTestId("ailab-tab-socket").click();
+    await expect(page.getByTestId("socket-lab-panel")).toBeVisible();
+    await expect(page.getByTestId("socket-lab-output")).toContainText("Jakarta");
+    await page.getByTestId("tempad-close-btn").click();
+    await expect(page.getByTestId("tempad-os-modal")).toHaveCount(0);
 
     await page.getByTestId("all-projects-btn").click();
     await page.getByTestId("all-projects-search").fill("SIAGA");

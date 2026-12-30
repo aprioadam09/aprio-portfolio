@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Pause,
   Play,
@@ -8,6 +8,7 @@ import {
   SkipForward,
   Volume2,
   VolumeX,
+  X,
 } from "lucide-react";
 import { useSoundtrack } from "@/context/SoundtrackContext";
 import { cn } from "@/lib/utils";
@@ -39,17 +40,60 @@ export function SoundtrackDock() {
 
   const [pinnedOpen, setPinnedOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const dockRef = useRef<HTMLElement | null>(null);
   const expanded = pinnedOpen || hovered;
+
+  const closePopover = useCallback(() => {
+    setPinnedOpen(false);
+    setHovered(false);
+  }, []);
+
+  // Reliable close via outside click/tap or Escape key
+  useEffect(() => {
+    if (!expanded) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (dockRef.current && !dockRef.current.contains(event.target as Node)) {
+        closePopover();
+      }
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closePopover();
+      }
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [expanded, closePopover]);
 
   const effectiveVolume = isMuted ? 0 : volume;
 
+  const handleVinylToggle = () => {
+    if (pinnedOpen) {
+      closePopover();
+    } else {
+      setPinnedOpen(true);
+    }
+  };
+
   return (
     <aside
+      ref={dockRef}
       aria-label="Background soundtrack controls"
       data-testid="soundtrack-dock"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className="fixed bottom-4 left-4 z-40 flex flex-col items-start gap-2 font-mono text-[10px] text-[#F3EAD9]"
+      onPointerEnter={(e) => {
+        if (e.pointerType !== "touch") setHovered(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "touch") setHovered(false);
+      }}
+      className="fixed bottom-3 left-3 z-40 flex flex-col items-start gap-2 font-mono text-[10px] text-[#F3EAD9] sm:bottom-4 sm:left-4"
     >
       {expanded && (
         <div
@@ -76,6 +120,15 @@ export function SoundtrackDock() {
             <span className="shrink-0 text-[9px] text-[#B3A38E]">
               {isBuffering ? "LOAD" : isPlaying ? "PLAY" : "IDLE"}
             </span>
+            <button
+              type="button"
+              onClick={closePopover}
+              data-testid="soundtrack-close-btn"
+              aria-label="Close soundtrack controls"
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-xs text-[#B3A38E] hover:bg-[#1C1611] hover:text-[#EE7D26]"
+            >
+              <X className="h-3 w-3" aria-hidden="true" />
+            </button>
           </div>
 
           {/* Live Timestamp + Seek Bar */}
@@ -177,16 +230,16 @@ export function SoundtrackDock() {
       {/* Compact Spinning Vinyl Disc Trigger */}
       <button
         type="button"
-        onClick={() => setPinnedOpen((prev) => !prev)}
+        onClick={handleVinylToggle}
         data-testid="soundtrack-vinyl-btn"
         aria-label={`Soundtrack player: ${currentTrack.title}`}
         aria-expanded={expanded}
-        className="group relative flex h-12 w-12 items-center justify-center rounded-full border border-[#3A2D22] bg-[#14100C]/95 shadow-[0_10px_24px_rgba(0,0,0,0.75)] transition-colors hover:border-[#EE7D26]"
+        className="group relative flex h-10 w-10 items-center justify-center rounded-full border border-[#3A2D22] bg-[#14100C]/95 shadow-[0_10px_24px_rgba(0,0,0,0.75)] transition-colors hover:border-[#EE7D26] sm:h-12 sm:w-12"
       >
         <svg
           viewBox="0 0 48 48"
           className={cn(
-            "h-10 w-10",
+            "h-8 w-8 sm:h-10 sm:w-10",
             isPlaying ? "tva-vinyl-spin" : "tva-vinyl-paused",
           )}
           aria-hidden="true"

@@ -26,9 +26,12 @@ export function SkillsMatrix() {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_0.4fr]">
       <div className="overflow-hidden rounded-sm border border-[#3A2D22] bg-[#1C1611] p-4">
         <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#3A2D22] pb-2.5">
-          <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-[#B3A38E]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
-            <span>{`${totalTools} VERIFIED TOOLS // 3 TRACKS`}</span>
+          <div className="flex min-w-0 items-center gap-2 font-mono text-[10px] tracking-[0.12em] text-[#B3A38E] sm:text-[11px] sm:tracking-[0.14em]">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#34D399]" />
+            <span className="truncate">
+              <span className="sm:hidden">{`${totalTools} TOOLS // 3 TRACKS`}</span>
+              <span className="hidden sm:inline">{`${totalTools} VERIFIED TOOLS // 3 TRACKS`}</span>
+            </span>
           </div>
 
           <button
@@ -36,7 +39,7 @@ export function SkillsMatrix() {
             data-testid="skills-marquee-toggle"
             aria-pressed={isStaticGrid}
             onClick={() => setManualStaticGrid((prev) => !prev)}
-            className="inline-flex min-h-8 items-center gap-1.5 rounded-sm border border-[#3A2D22] bg-[#14100C] px-2.5 font-mono text-[10px] font-bold tracking-wider text-[#F3EAD9] transition-colors hover:border-[#EE7D26] hover:text-[#EE7D26]"
+            className="inline-flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border border-[#3A2D22] bg-[#14100C] px-2.5 font-mono text-[10px] font-bold tracking-wider text-[#F3EAD9] transition-colors hover:border-[#EE7D26] hover:text-[#EE7D26]"
           >
             {isStaticGrid ? (
               <>

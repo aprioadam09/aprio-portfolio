@@ -8,11 +8,14 @@ import {
 } from "@/lib/ai/sibiMediaPipeEngine";
 
 const SIBI_FRAME_INTERVAL_MS = 80;
+export type SibiCameraFacing = "user" | "environment";
 
 export function useSibiController() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
+  const [facingMode, setFacingMode] = useState<SibiCameraFacing>("user");
+  const [canSwitchCamera, setCanSwitchCamera] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [threshold, setThreshold] = useState(0.55);
   const [prediction, setPrediction] = useState({
@@ -32,6 +35,34 @@ export function useSibiController() {
   const thresholdRef = useRef(threshold);
   const mountedRef = useRef(true);
   const sessionTokenRef = useRef(0);
+  const facingRef = useRef<SibiCameraFacing>(facingMode);
+
+  useEffect(() => {
+    facingRef.current = facingMode;
+  }, [facingMode]);
+
+  const detectMultiCamera = useCallback(async () => {
+    if (typeof window === "undefined" || !navigator.mediaDevices) return;
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoCount = devices.filter((d) => d.kind === "videoinput").length;
+      if (mountedRef.current) {
+        setCanSwitchCamera(isCoarsePointer && videoCount >= 2);
+      }
+    } catch {
+      const supportsFacing = Boolean(
+        navigator.mediaDevices.getSupportedConstraints?.().facingMode,
+      );
+      if (mountedRef.current) {
+        setCanSwitchCamera(isCoarsePointer && supportsFacing);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void detectMultiCamera();
+  }, [detectMultiCamera]);
 
   useEffect(() => {
     thresholdRef.current = threshold;
@@ -114,60 +145,76 @@ export function useSibiController() {
     rafRef.current = requestAnimationFrame(tick);
   }, []);
 
-  const startSibiSession = useCallback(async () => {
-    const token = ++sessionTokenRef.current;
-    setLoading(true);
-    setError(null);
-    let acquiredStream: MediaStream | null = null;
+  const startSibiSession = useCallback(
+    async (requestedFacing?: SibiCameraFacing) => {
+      const targetFacing = requestedFacing ?? facingRef.current;
+      const token = ++sessionTokenRef.current;
+      setLoading(true);
+      setError(null);
+      let acquiredStream: MediaStream | null = null;
 
-    try {
-      await loadSibiModel();
-      if (!mountedRef.current || token !== sessionTokenRef.current) return;
+      try {
+        await loadSibiModel();
+        if (!mountedRef.current || token !== sessionTokenRef.current) return;
 
-      acquiredStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: "user",
-          width: { ideal: 640 },
-          height: { ideal: 480 },
-        },
-        audio: false,
-      });
+        acquiredStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: targetFacing },
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+          },
+          audio: false,
+        });
 
-      if (!mountedRef.current || token !== sessionTokenRef.current) {
-        acquiredStream.getTracks().forEach((t) => t.stop());
-        return;
+        if (!mountedRef.current || token !== sessionTokenRef.current) {
+          acquiredStream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+
+        streamRef.current = acquiredStream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = acquiredStream;
+          await videoRef.current.play();
+        }
+        if (!mountedRef.current || token !== sessionTokenRef.current) {
+          acquiredStream.getTracks().forEach((t) => t.stop());
+          streamRef.current = null;
+          return;
+        }
+
+        setCameraActive(true);
+        void detectMultiCamera();
+        startLoop(token);
+      } catch (err) {
+        if (acquiredStream) {
+          acquiredStream.getTracks().forEach((t) => t.stop());
+        }
+        stopCamera();
+        if (!mountedRef.current) return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Camera permission denied or MediaPipe failed to initialize.",
+        );
+      } finally {
+        if (mountedRef.current && token === sessionTokenRef.current) {
+          setLoading(false);
+        }
       }
+    },
+    [startLoop, stopCamera, detectMultiCamera],
+  );
 
-      streamRef.current = acquiredStream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = acquiredStream;
-        await videoRef.current.play();
-      }
-      if (!mountedRef.current || token !== sessionTokenRef.current) {
-        acquiredStream.getTracks().forEach((t) => t.stop());
-        streamRef.current = null;
-        return;
-      }
-
-      setCameraActive(true);
-      startLoop(token);
-    } catch (err) {
-      if (acquiredStream) {
-        acquiredStream.getTracks().forEach((t) => t.stop());
-      }
+  const handleSwitchCamera = useCallback(() => {
+    const next: SibiCameraFacing =
+      facingRef.current === "user" ? "environment" : "user";
+    facingRef.current = next;
+    setFacingMode(next);
+    if (cameraActive) {
       stopCamera();
-      if (!mountedRef.current) return;
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Camera permission denied or MediaPipe failed to initialize.",
-      );
-    } finally {
-      if (mountedRef.current && token === sessionTokenRef.current) {
-        setLoading(false);
-      }
+      void startSibiSession(next);
     }
-  }, [startLoop, stopCamera]);
+  }, [cameraActive, stopCamera, startSibiSession]);
 
   const handleToggleCamera = useCallback(() => {
     if (cameraActive) {
@@ -186,6 +233,8 @@ export function useSibiController() {
     setConfirmOpen,
     loading,
     cameraActive,
+    facingMode,
+    canSwitchCamera,
     error,
     threshold,
     setThreshold,
@@ -195,5 +244,6 @@ export function useSibiController() {
     videoRef,
     startSibiSession,
     handleToggleCamera,
+    handleSwitchCamera,
   };
 }

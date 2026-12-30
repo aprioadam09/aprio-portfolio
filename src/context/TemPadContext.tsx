@@ -15,7 +15,7 @@ import type { Locale } from "@/types/portfolio";
 
 export type TemPadAppId = "ai-lab" | "terminal" | "files" | "dossier" | "config";
 
-export type AiLabDemoId = "cacnet" | "sibi" | "rag";
+export type AiLabDemoId = "cacnet" | "sibi" | "rag" | "pacman" | "socket";
 
 export interface RagApiResponse {
   answer: string;

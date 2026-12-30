@@ -6,6 +6,7 @@ import { AatLogo } from "@/components/brand/AatLogo";
 import { usePortfolioPreferences } from "@/context/PortfolioPreferencesContext";
 import { idCardCopy } from "@/data/hero";
 import { pickText } from "@/data/i18n";
+import { LINKEDIN_QR_PATH, LINKEDIN_QR_SIZE } from "@/data/linkedinQr";
 import { profileData } from "@/data/profile";
 
 export function TvaIdCard3D() {
@@ -213,14 +214,19 @@ export function TvaIdCard3D() {
 
             <div className="flex items-center gap-3 border-t border-[#3A2D22] pt-3">
               <svg
-                viewBox="0 0 21 21"
-                className="h-12 w-12 shrink-0 rounded-xs bg-[#F3EAD9] p-1 text-[#111520]"
-                aria-hidden="true"
+                viewBox={`0 0 ${LINKEDIN_QR_SIZE} ${LINKEDIN_QR_SIZE}`}
+                shapeRendering="crispEdges"
+                data-testid="id-card-linkedin-qr"
+                className="h-16 w-16 shrink-0 rounded-xs bg-[#FFFFFF] text-[#111520]"
+                role="img"
+                aria-label="QR code for LinkedIn profile"
               >
-                <path
-                  fill="currentColor"
-                  d="M0 0h7v7H0V0zm1 1v5h5V1H1zm1 1h3v3H2V2zm12-2h7v7h-7V0zm1 1v5h5V1h-5zm1 1h3v3h-3V2zM0 14h7v7H0v-7zm1 1v5h5v-5H1zm1 1h3v3H2v-3zm7-14h2v2H9V2zm3 0h1v3h-1V2zM9 6h3v2H9V6zm5 3h2v2h-2V9zm3 0h4v2h-4V9zM9 10h4v2H9v-2zm0 4h2v3H9v-3zm3 1h3v2h-3v-2zm4-2h2v4h-2v-4zm3 3h2v5h-2v-5zm-6 3h4v2h-4v-2z"
+                <rect
+                  width={LINKEDIN_QR_SIZE}
+                  height={LINKEDIN_QR_SIZE}
+                  fill="#FFFFFF"
                 />
+                <path fill="currentColor" d={LINKEDIN_QR_PATH} />
               </svg>
               <div className="min-w-0">
                 <p className="font-mono text-[10px] font-bold tracking-wider text-[#EE7D26]">

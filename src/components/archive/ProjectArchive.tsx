@@ -183,11 +183,11 @@ export function ProjectArchive() {
       return;
     }
     if (project.demoType === "playable-pacman") {
-      setPacmanOpen(true);
+      openTemPad("ai-lab", "pacman");
       return;
     }
     if (project.demoType === "terminal-socket") {
-      openTemPad("terminal", undefined, "socket Indonesia");
+      openTemPad("ai-lab", "socket");
     }
   };
 

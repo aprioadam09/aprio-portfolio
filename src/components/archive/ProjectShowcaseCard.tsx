@@ -73,11 +73,11 @@ export function ProjectShowcaseCard({
               {pickText(project.summary, locale)}
             </p>
 
-            <div className="mt-4 flex flex-wrap gap-1.5">
+            <div className="mt-3 flex flex-wrap gap-1.5 sm:mt-4">
               {project.techStack.map((tech) => (
                 <span
                   key={tech}
-                  className="rounded-xs border border-[#3A2D22] bg-[#14100C] px-2.5 py-1 font-mono text-[11px] text-[#F3EAD9]"
+                  className="rounded-xs border border-[#3A2D22] bg-[#14100C] px-2 py-0.5 font-mono text-[10px] text-[#F3EAD9] sm:px-2.5 sm:py-1 sm:text-[11px]"
                 >
                   {tech}
                 </span>

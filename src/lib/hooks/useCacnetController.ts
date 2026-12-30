@@ -11,9 +11,12 @@ import {
 
 export const DEFAULT_CACNET_SAMPLE = "/samples/cacnet-sample-1.webp";
 export type CacnetMode = "photo" | "camera";
+export type CameraFacing = "user" | "environment";
 
 export function useCacnetController() {
   const [mode, setMode] = useState<CacnetMode>("photo");
+  const [facingMode, setFacingMode] = useState<CameraFacing>("user");
+  const [canSwitchCamera, setCanSwitchCamera] = useState(false);
   const [imageUrl, setImageUrl] = useState(DEFAULT_CACNET_SAMPLE);
   const [showHeatmap, setShowHeatmap] = useState(true);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -35,6 +38,35 @@ export function useCacnetController() {
   const mountedRef = useRef(true);
   const sessionTokenRef = useRef(0);
   const blobUrlRef = useRef<string | null>(null);
+  const facingRef = useRef<CameraFacing>(facingMode);
+
+  useEffect(() => {
+    facingRef.current = facingMode;
+  }, [facingMode]);
+
+  const detectMultiCamera = useCallback(async () => {
+    if (typeof window === "undefined" || !navigator.mediaDevices) return;
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoCount = devices.filter((d) => d.kind === "videoinput").length;
+      if (mountedRef.current) {
+        setCanSwitchCamera(isCoarsePointer && videoCount >= 2);
+      }
+    } catch {
+      // Fallback: only show on touch mobile/tablet devices supporting facingMode
+      const supportsFacing = Boolean(
+        navigator.mediaDevices.getSupportedConstraints?.().facingMode,
+      );
+      if (mountedRef.current) {
+        setCanSwitchCamera(isCoarsePointer && supportsFacing);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void detectMultiCamera();
+  }, [detectMultiCamera]);
 
   useEffect(() => {
     heatmapRef.current = showHeatmap;
@@ -119,97 +151,113 @@ export function useCacnetController() {
     }
   }, []);
 
-  const startLiveCamera = useCallback(async () => {
-    const token = ++sessionTokenRef.current;
-    setLoading(true);
-    setError(null);
-    let acquiredStream: MediaStream | null = null;
+  const startLiveCamera = useCallback(
+    async (requestedFacing?: CameraFacing) => {
+      const targetFacing = requestedFacing ?? facingRef.current;
+      const token = ++sessionTokenRef.current;
+      setLoading(true);
+      setError(null);
+      let acquiredStream: MediaStream | null = null;
 
-    try {
-      await loadCacnetModel();
-      if (!mountedRef.current || token !== sessionTokenRef.current) return;
-
-      acquiredStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: "user",
-          width: { ideal: 640 },
-          height: { ideal: 480 },
-        },
-        audio: false,
-      });
-
-      // Critical race guard: if unmounted or stopped while getUserMedia was pending, immediately release camera hardware
-      if (!mountedRef.current || token !== sessionTokenRef.current) {
-        acquiredStream.getTracks().forEach((t) => t.stop());
-        return;
-      }
-
-      streamRef.current = acquiredStream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = acquiredStream;
-        await videoRef.current.play();
-      }
-      if (!mountedRef.current || token !== sessionTokenRef.current) {
-        acquiredStream.getTracks().forEach((t) => t.stop());
-        streamRef.current = null;
-        return;
-      }
-
-      setCameraActive(true);
-
-      const loop = () => {
+      try {
+        await loadCacnetModel();
         if (!mountedRef.current || token !== sessionTokenRef.current) return;
-        const video = videoRef.current;
-        const canvas = canvasRef.current;
-        if (!video || !canvas || !streamRef.current) return;
 
-        if (!document.hidden && video.readyState >= 2) {
-          drawCacnetOverlay(
-            canvas,
-            video,
-            latestResRef.current,
-            heatmapRef.current,
-            true,
-          );
-          const now = performance.now();
-          if (!busyRef.current && now - lastInferRef.current > 280) {
-            busyRef.current = true;
-            lastInferRef.current = now;
-            void runCacnetInference(video)
-              .then((res) => {
-                if (!mountedRef.current || token !== sessionTokenRef.current) {
-                  return;
-                }
-                latestResRef.current = res;
-                setResult(res);
-              })
-              .catch(() => {})
-              .finally(() => {
-                busyRef.current = false;
-              });
-          }
+        acquiredStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: targetFacing },
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+          },
+          audio: false,
+        });
+
+        // Critical race guard: if unmounted or stopped while getUserMedia was pending, immediately release camera hardware
+        if (!mountedRef.current || token !== sessionTokenRef.current) {
+          acquiredStream.getTracks().forEach((t) => t.stop());
+          return;
         }
-        rafRef.current = requestAnimationFrame(loop);
-      };
 
-      rafRef.current = requestAnimationFrame(loop);
-    } catch (err) {
-      if (acquiredStream) {
-        acquiredStream.getTracks().forEach((t) => t.stop());
+        streamRef.current = acquiredStream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = acquiredStream;
+          await videoRef.current.play();
+        }
+        if (!mountedRef.current || token !== sessionTokenRef.current) {
+          acquiredStream.getTracks().forEach((t) => t.stop());
+          streamRef.current = null;
+          return;
+        }
+
+        setCameraActive(true);
+        void detectMultiCamera();
+
+        const loop = () => {
+          if (!mountedRef.current || token !== sessionTokenRef.current) return;
+          const video = videoRef.current;
+          const canvas = canvasRef.current;
+          if (!video || !canvas || !streamRef.current) return;
+
+          if (!document.hidden && video.readyState >= 2) {
+            drawCacnetOverlay(
+              canvas,
+              video,
+              latestResRef.current,
+              heatmapRef.current,
+              facingRef.current === "user",
+            );
+            const now = performance.now();
+            if (!busyRef.current && now - lastInferRef.current > 280) {
+              busyRef.current = true;
+              lastInferRef.current = now;
+              void runCacnetInference(video)
+                .then((res) => {
+                  if (!mountedRef.current || token !== sessionTokenRef.current) {
+                    return;
+                  }
+                  latestResRef.current = res;
+                  setResult(res);
+                })
+                .catch(() => {})
+                .finally(() => {
+                  busyRef.current = false;
+                });
+            }
+          }
+          rafRef.current = requestAnimationFrame(loop);
+        };
+
+        rafRef.current = requestAnimationFrame(loop);
+      } catch (err) {
+        if (acquiredStream) {
+          acquiredStream.getTracks().forEach((t) => t.stop());
+        }
+        stopCamera();
+        if (!mountedRef.current) return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Camera permission denied or ONNX model failed to load.",
+        );
+      } finally {
+        if (mountedRef.current && token === sessionTokenRef.current) {
+          setLoading(false);
+        }
       }
+    },
+    [stopCamera, detectMultiCamera],
+  );
+
+  const handleSwitchCamera = useCallback(() => {
+    const next: CameraFacing =
+      facingRef.current === "user" ? "environment" : "user";
+    facingRef.current = next;
+    setFacingMode(next);
+    if (cameraActive) {
       stopCamera();
-      if (!mountedRef.current) return;
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Camera permission denied or ONNX model failed to load.",
-      );
-    } finally {
-      if (mountedRef.current && token === sessionTokenRef.current) {
-        setLoading(false);
-      }
+      void startLiveCamera(next);
     }
-  }, [stopCamera]);
+  }, [cameraActive, stopCamera, startLiveCamera]);
 
   const handleRunPhoto = useCallback(() => {
     if (isCacnetLoaded()) void executePhotoInference();
@@ -281,6 +329,8 @@ export function useCacnetController() {
   return {
     mode,
     setMode,
+    facingMode,
+    canSwitchCamera,
     showHeatmap,
     setShowHeatmap,
     confirmOpen,
@@ -294,6 +344,7 @@ export function useCacnetController() {
     stopCamera,
     handleRunPhoto,
     handleToggleCamera,
+    handleSwitchCamera,
     handleUpload,
     handleDownloadCrop,
     confirmDownloadAndRun,

@@ -64,19 +64,19 @@ export function HeroSection() {
             </button>
           </div>
 
-          <div className="mt-9 grid w-full max-w-xl grid-cols-3 gap-3 border-t border-[#3A2D22] pt-6">
+          <div className="mt-9 grid w-full max-w-xl grid-cols-3 gap-2 border-t border-[#3A2D22] pt-6 sm:gap-3">
             {heroCopy.stats.map((stat) => (
               <div
                 key={stat.label.en}
-                className="rounded-sm border border-[#3A2D22] bg-[#1C1611] p-3"
+                className="rounded-sm border border-[#3A2D22] bg-[#1C1611] p-2.5 sm:p-3"
               >
-                <div className="flex items-baseline gap-1 font-display text-2xl tracking-wider text-[#F3EAD9] tabular-nums sm:text-3xl">
+                <div className="flex flex-wrap items-baseline gap-x-1 font-display text-xl tracking-wider text-[#F3EAD9] tabular-nums sm:text-3xl">
                   <span className="text-[#EE7D26]">{stat.value}</span>
-                  <span className="font-mono text-[10px] text-[#B3A38E]">
+                  <span className="font-mono text-[9px] text-[#B3A38E] sm:text-[10px]">
                     {stat.unit}
                   </span>
                 </div>
-                <p className="mt-1 font-mono text-[10px] tracking-wider text-[#B3A38E]">
+                <p className="mt-1 font-mono text-[9px] leading-snug tracking-wider text-[#B3A38E] sm:text-[10px]">
                   {pickText(stat.label, locale)}
                 </p>
               </div>

@@ -215,13 +215,13 @@ export function ChronoCompanion() {
           data-testid="chrono-expand-btn"
           data-pose={activePose}
           aria-label={`${pickText(chronoCopy.expandLabel, locale)} (${CHRONO_POSES[activePose].alt})`}
-          className="group relative flex h-20 w-20 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[#EE7D26]"
+          className="group relative flex h-16 w-16 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[#EE7D26] sm:h-20 sm:w-20"
         >
           <ChronoSpriteStage
             activePose={activePose}
             hovered={isHovered}
             reducedMotion={reducedMotion}
-            sizeClass="h-20 w-20"
+            sizeClass="h-16 w-16 sm:h-20 sm:w-20"
           />
         </motion.button>
       </div>
@@ -300,13 +300,13 @@ export function ChronoCompanion() {
         data-testid="chrono-mascot-btn"
         aria-label={pickText(chronoCopy.openTempad, locale)}
         title={pickText(chronoCopy.openTempad, locale)}
-        className="group relative h-28 w-28 cursor-pointer rounded-2xl sm:h-32 sm:w-32"
+        className="group relative h-24 w-24 cursor-pointer rounded-2xl sm:h-32 sm:w-32"
       >
         <ChronoSpriteStage
           activePose={activePose}
           hovered={isHovered}
           reducedMotion={reducedMotion}
-          sizeClass="h-28 w-28 sm:h-32 sm:w-32"
+          sizeClass="h-24 w-24 sm:h-32 sm:w-32"
         />
       </motion.button>
     </aside>

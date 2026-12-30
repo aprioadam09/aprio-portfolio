@@ -90,9 +90,12 @@ export function TerminalApp() {
   }, [pendingTerminalCommand, consumeTerminalCommand, runCommand]);
 
   useEffect(() => {
-    if (outputRef.current) {
-      outputRef.current.scrollTop = outputRef.current.scrollHeight;
-    }
+    const id = requestAnimationFrame(() => {
+      if (outputRef.current) {
+        outputRef.current.scrollTop = outputRef.current.scrollHeight;
+      }
+    });
+    return () => cancelAnimationFrame(id);
   }, [history]);
 
   const handleSubmit = (event: FormEvent) => {
@@ -103,9 +106,9 @@ export function TerminalApp() {
   return (
     <div
       data-testid="tempad-app-terminal"
-      className="flex h-full flex-col gap-3 font-mono text-xs"
+      className="flex h-full min-h-0 flex-col gap-3 font-mono text-xs"
     >
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex shrink-0 flex-wrap gap-1.5">
         {QUICK_CMDS.map((cmd) => (
           <button
             key={cmd}
@@ -121,17 +124,20 @@ export function TerminalApp() {
       <div
         ref={outputRef}
         data-testid="tempad-cli-output"
-        className="min-h-[220px] flex-1 overflow-y-auto rounded-sm border border-[#3A2D22] bg-[#110D0A] p-3.5 text-[#F3EAD9]"
+        className="min-h-0 flex-1 overflow-y-auto rounded-sm border border-[#3A2D22] bg-[#110D0A] p-3.5 text-[#F3EAD9]"
       >
         {history.map((entry) => (
           <div key={entry.id} className="mb-3 last:mb-0">
             {entry.command && (
-              <p className="text-[#EE7D26]">
+              <p className="break-words text-[#EE7D26]">
                 <span className="text-[#34D399]">aat@tempad</span>:~$ {entry.command}
               </p>
             )}
             {entry.lines.map((line, idx) => (
-              <p key={idx} className="whitespace-pre-wrap leading-relaxed text-[#F3EAD9]/90">
+              <p
+                key={idx}
+                className="break-words whitespace-pre-wrap leading-relaxed text-[#F3EAD9]/90"
+              >
                 {line}
               </p>
             ))}
@@ -139,7 +145,7 @@ export function TerminalApp() {
         ))}
       </div>
 
-      <form onSubmit={handleSubmit} className="flex items-center gap-2">
+      <form onSubmit={handleSubmit} className="flex shrink-0 items-center gap-2">
         <label htmlFor="tempad-cli-input" className="sr-only">
           TemPad CLI Command
         </label>

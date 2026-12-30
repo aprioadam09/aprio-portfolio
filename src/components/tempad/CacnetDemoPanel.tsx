@@ -9,6 +9,7 @@ import {
   EyeOff,
   Image as ImageIcon,
   Loader2,
+  SwitchCamera,
   Upload,
 } from "lucide-react";
 import { ModelConfirmModal } from "@/components/tempad/ModelConfirmModal";
@@ -21,6 +22,8 @@ export function CacnetDemoPanel() {
   const {
     mode,
     setMode,
+    facingMode,
+    canSwitchCamera,
     showHeatmap,
     setShowHeatmap,
     confirmOpen,
@@ -34,6 +37,7 @@ export function CacnetDemoPanel() {
     stopCamera,
     handleRunPhoto,
     handleToggleCamera,
+    handleSwitchCamera,
     handleUpload,
     handleDownloadCrop,
     confirmDownloadAndRun,
@@ -147,34 +151,69 @@ export function CacnetDemoPanel() {
               </label>
             </>
           ) : (
-            <button
-              type="button"
-              disabled={loading}
-              onClick={handleToggleCamera}
-              data-testid="cacnet-camera-toggle"
-              className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xs bg-[#EE7D26] px-3 font-mono text-[11px] font-bold tracking-wider text-[#14100C] hover:bg-[#F3A01E] disabled:opacity-50"
-            >
-              {loading ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              ) : cameraActive ? (
-                <CameraOff className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              <span>
-                {loading
-                  ? locale === "id"
-                    ? "Memuat ONNX..."
-                    : "Loading ONNX..."
-                  : cameraActive
+            <div className="flex w-full items-center gap-2">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={handleToggleCamera}
+                data-testid="cacnet-camera-toggle"
+                className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xs bg-[#EE7D26] px-3 font-mono text-[11px] font-bold tracking-wider text-[#14100C] hover:bg-[#F3A01E] disabled:opacity-50"
+              >
+                {loading ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : cameraActive ? (
+                  <CameraOff className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>
+                  {loading
                     ? locale === "id"
-                      ? "Matikan Kamera"
-                      : "Stop Camera"
-                    : locale === "id"
-                      ? "Aktifkan Kamera Real-Time"
-                      : "Start Live Camera"}
-              </span>
-            </button>
+                      ? "Memuat ONNX..."
+                      : "Loading ONNX..."
+                    : cameraActive
+                      ? locale === "id"
+                        ? "Matikan Kamera"
+                        : "Stop Camera"
+                      : locale === "id"
+                        ? "Aktifkan Kamera Real-Time"
+                        : "Start Live Camera"}
+                </span>
+              </button>
+
+              {canSwitchCamera && (
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={handleSwitchCamera}
+                  data-testid="cacnet-switch-camera"
+                  aria-label={
+                    facingMode === "user"
+                      ? locale === "id"
+                        ? "Tukar ke kamera belakang"
+                        : "Switch to rear camera"
+                      : locale === "id"
+                        ? "Tukar ke kamera depan"
+                        : "Switch to front camera"
+                  }
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xs border border-[#3A2D22] bg-[#1C1611] px-2.5 font-mono text-[11px] whitespace-nowrap text-[#F3EAD9] hover:border-[#EE7D26] disabled:opacity-50"
+                >
+                  <SwitchCamera
+                    className="h-3.5 w-3.5 text-[#EE7D26]"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {facingMode === "user"
+                      ? locale === "id"
+                        ? "Belakang"
+                        : "Rear"
+                      : locale === "id"
+                        ? "Depan"
+                        : "Front"}
+                  </span>
+                </button>
+              )}
+            </div>
           )}
         </div>
       </div>

@@ -141,7 +141,7 @@ export function TemPadShell() {
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
           <nav
             aria-label="TemPad OS apps"
-            className="flex shrink-0 gap-1 overflow-x-auto border-b border-[#3A2D22] bg-[#14100C]/70 p-2 md:w-44 md:flex-col md:border-r md:border-b-0"
+            className="tva-slim-scroll flex shrink-0 gap-1 overflow-x-auto border-b border-[#3A2D22] bg-[#14100C]/70 p-2 md:w-44 md:flex-col md:border-r md:border-b-0"
           >
             {tempadCopy.apps.map((app) => {
               const selected = activeApp === app.id;
@@ -155,7 +155,7 @@ export function TemPadShell() {
                     setActiveApp(app.id);
                   }}
                   className={cn(
-                    "flex min-h-10 shrink-0 items-center gap-2 rounded-sm border px-3 font-mono text-xs font-bold tracking-wider transition-colors md:w-full",
+                    "flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border px-2.5 font-mono text-[11px] font-bold tracking-wider transition-colors md:min-h-10 md:w-full md:gap-2 md:px-3 md:text-xs",
                     selected
                       ? "border-[#EE7D26] bg-[#EE7D26] text-[#14100C]"
                       : "border-transparent text-[#B3A38E] hover:border-[#3A2D22] hover:bg-[#1C1611] hover:text-[#F3EAD9]",

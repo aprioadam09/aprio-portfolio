@@ -252,12 +252,13 @@ export function CaseStudyModal({
               <span>{pickText(archiveCopy.launchDemo, locale)}</span>
             </button>
           )}
-          {project.demoType === "playable-pacman" && onOpenPacman && (
+          {project.demoType === "playable-pacman" && (
             <button
               type="button"
               onClick={() => {
                 onClose();
-                onOpenPacman();
+                if (onOpenPacman) onOpenPacman();
+                else openTemPad("ai-lab", "pacman");
               }}
               className="inline-flex min-h-10 items-center gap-1.5 rounded-sm bg-[#EE7D26] px-4 font-mono text-xs font-bold tracking-wider text-[#14100C] hover:bg-[#F3A01E]"
             >
@@ -270,7 +271,7 @@ export function CaseStudyModal({
               type="button"
               onClick={() => {
                 onClose();
-                openTemPad("terminal", undefined, "socket Indonesia");
+                openTemPad("ai-lab", "socket");
               }}
               className="inline-flex min-h-10 items-center gap-1.5 rounded-sm bg-[#EE7D26] px-4 font-mono text-xs font-bold tracking-wider text-[#14100C] hover:bg-[#F3A01E]"
             >
